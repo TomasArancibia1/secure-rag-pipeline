@@ -1,0 +1,11 @@
+# Never commit real credentials, exports with secrets or local data
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials*.json
+*.log
+.DS_Store
+Thumbs.db
+node_modules/
