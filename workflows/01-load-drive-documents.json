@@ -1,0 +1,1245 @@
+{
+  "name": "RAG · 01 Load Drive documents",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "bfeb7b09-787b-5a38-9526-2a1791e95336",
+      "name": "Probar manualmente",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        368
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c24e49d4-09ee-53d1-ba0f-14cd92dfc32e",
+              "name": "carpetaMadreId",
+              "value": "YOUR_DRIVE_FOLDER_ID",
+              "type": "string"
+            },
+            {
+              "id": "290815f3-4a66-5c9c-9bfb-a2b96e49b329",
+              "name": "minutos",
+              "value": 0,
+              "type": "number"
+            },
+            {
+              "id": "285c03ba-1c71-5787-8539-e87b15055b49",
+              "name": "soloTerminan",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "05c814b4-b0d5-5a97-aab8-35b0671c05d0",
+              "name": "supabaseUrl",
+              "value": "https://YOUR_SUPABASE_PROJECT.supabase.co",
+              "type": "string"
+            },
+            {
+              "id": "89c2c5cb-5665-5a92-b942-b02397348f28",
+              "name": "accesoUnico",
+              "value": "abierto",
+              "type": "string"
+            },
+            {
+              "id": "a3e58eb7-3d40-581e-8535-e46c941082da",
+              "name": "niveles",
+              "value": "interno",
+              "type": "string"
+            },
+            {
+              "id": "e614d46e-2914-5ad2-97f2-b938a72995ed",
+              "name": "umbralTrampa",
+              "value": 0.7,
+              "type": "number"
+            },
+            {
+              "id": "47458ef2-6270-57db-b634-2b02fb05eee7",
+              "name": "umbralRespuesta",
+              "value": 0.5,
+              "type": "number"
+            },
+            {
+              "id": "3b9e7d3e-da42-5045-9f9e-44ec80167151",
+              "name": "modoCita",
+              "value": "bloquear",
+              "type": "string"
+            },
+            {
+              "id": "bae3f494-f3c4-5bfe-9307-13d80209ee53",
+              "name": "aplicar",
+              "value": "no",
+              "type": "string"
+            },
+            {
+              "id": "867cc13e-4243-598e-9b98-22c999f0b7a6",
+              "name": "forzar",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "70235cd9-1eb4-599a-86c8-be493f5f5fc6",
+              "name": "personaEmail",
+              "value": "YOUR_EMAIL",
+              "type": "string"
+            },
+            {
+              "id": "cffa0a97-901a-5dfe-abc8-f43c25132dc1",
+              "name": "personaClave",
+              "value": "CHANGE_ME",
+              "type": "string"
+            },
+            {
+              "id": "e893feaa-ab90-50aa-bb08-578b60e23f0a",
+              "name": "K",
+              "value": 3,
+              "type": "number"
+            },
+            {
+              "id": "e3efdbc1-e624-5f12-8f88-3c53662dd944",
+              "name": "minimoAciertos",
+              "value": 80,
+              "type": "number"
+            },
+            {
+              "id": "b367f36f-e2fe-56dc-a202-6e6de733c145",
+              "name": "archivoABorrar",
+              "value": "YOUR_FILE_NAME.md",
+              "type": "string"
+            },
+            {
+              "id": "6ac0d6c3-6723-5956-b693-f8eb0393c9ae",
+              "name": "ollamaUrl",
+              "value": "http://127.0.0.1:11434",
+              "type": "string"
+            },
+            {
+              "id": "1f6e4630-d80d-5ff2-8de6-e8fc484f5004",
+              "name": "usarLogin",
+              "value": true,
+              "type": "boolean"
+            },
+            {
+              "id": "420d85f4-45cd-51c4-9beb-0dc8db4b9932",
+              "name": "pregunta",
+              "value": "¿Cuántos días de vacaciones tengo?",
+              "type": "string"
+            },
+            {
+              "id": "114e89ff-e20d-5ee9-9fee-73be14a2607f",
+              "name": "telegramChatId",
+              "value": "YOUR_TELEGRAM_CHAT_ID",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "19175d0a-51d5-5fee-90d2-141b51536019",
+      "name": "Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        224,
+        368
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const cfg = $('Config').first().json;\nconst problems = [];\nconst unset = (v, ...ph) => { const s = String(v ?? '').trim(); return s === '' || ph.some(p => s.includes(p)); };\nif (unset(cfg.supabaseUrl, 'YOUR_SUPABASE_PROJECT') || !/^https:\\/\\//.test(String(cfg.supabaseUrl))) problems.push('Config.supabaseUrl is not set: replace YOUR_SUPABASE_PROJECT with your project reference (https://<ref>.supabase.co).');\nif (unset(cfg.carpetaMadreId, 'YOUR_DRIVE_FOLDER_ID')) problems.push('Config.carpetaMadreId is not set: replace YOUR_DRIVE_FOLDER_ID with the ID of your parent Drive folder.');\nif (problems.length) throw new Error('Config is incomplete, nothing was executed:\\n- ' + problems.join('\\n- '));\nreturn $input.all();"
+      },
+      "id": "107f4236-66d4-62bd-ba31-4e195119f0fd",
+      "name": "Revisar Config",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        448,
+        368
+      ],
+      "notes": "Stops the run with a clear message if a YOUR_* / CHANGE_ME placeholder is still in Config.",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "resource": "fileFolder",
+        "searchMethod": "query",
+        "queryString": "={{ \"'\" + $('Config').first().json.carpetaMadreId + \"' in parents and trashed = false and mimeType = 'application/vnd.google-apps.folder'\" }}",
+        "returnAll": true,
+        "filter": {},
+        "options": {
+          "fields": [
+            "*"
+          ]
+        }
+      },
+      "id": "e3060266-4f25-525b-a119-e9884687c0d9",
+      "name": "Subcarpetas",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        672,
+        368
+      ],
+      "alwaysOutputData": true,
+      "notesInFlow": true,
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "YOUR_CREDENTIAL_ID",
+          "name": "YOUR_CREDENTIAL (googleDriveOAuth2Api)"
+        }
+      },
+      "notes": "Select your Google Drive OAuth2 credential. Fields = * so that parents and modifiedTime are returned."
+    },
+    {
+      "parameters": {
+        "jsCode": "const cfg = $('Config').first().json;\nconst nivelDe = nombre => String(nombre).normalize('NFD').replace(/[\\u0300-\\u036f]/g,\n'').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');\nconst carpetas = $input.all().map(i => i.json).filter(c => c.id &&\nc.name).map(c => ({ id: c.id, name: c.name, nivel: nivelDe(c.name) }));\nif (carpetas.length === 0) throw new Error('La carpeta madre no tiene subcarpetas (o el ID/credencial de Drive está mal). No cambio nada: crea una subcarpeta por nivel de acceso.');\nconst sinNombre = carpetas.filter(c => !c.nivel);\nif (sinNombre.length) throw new Error('Hay subcarpetas cuyo nombre no deja un nivel válido: ' + sinNombre.map(c => c.id).join(', '));\nconst padres = [cfg.carpetaMadreId, ...carpetas.map(c => c.id)].map(id => \"'\"\n+ id + \"' in parents\").join(' or ');\nconst desde = Number(cfg.minutos) > 0 ? \" and modifiedTime > '\" + new\nDate(Date.now() - Number(cfg.minutos) * 60000).toISOString() + \"'\" : '';\nconst query = '(' + padres + \") and trashed = false and mimeType != 'application/vnd.google-apps.folder'\" + desde;\nreturn [{ json: { madreId: cfg.carpetaMadreId, carpetas, query } }];"
+      },
+      "id": "e3b0567d-1341-5b08-b954-87f8892dfa87",
+      "name": "Armar consulta",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        896,
+        368
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "fileFolder",
+        "searchMethod": "query",
+        "queryString": "={{ $json.query }}",
+        "returnAll": true,
+        "filter": {},
+        "options": {
+          "fields": [
+            "*"
+          ]
+        }
+      },
+      "id": "bedd7d96-9fa7-57ac-9cec-bb1f17209f73",
+      "name": "Archivos recientes",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        1104,
+        368
+      ],
+      "alwaysOutputData": true,
+      "notesInFlow": true,
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "YOUR_CREDENTIAL_ID",
+          "name": "YOUR_CREDENTIAL (googleDriveOAuth2Api)"
+        }
+      },
+      "notes": "Select your Google Drive OAuth2 credential. Fields = * so that parents and modifiedTime are returned."
+    },
+    {
+      "parameters": {
+        "jsCode": "const info = $('Armar consulta').first().json;\nconst cfg = $('Config').first().json;\nconst porId = Object.fromEntries(info.carpetas.map(c => [c.id, c]));\nconst solo = String(cfg.soloTerminan || '').split(',').map(s =>\ns.trim()).filter(Boolean);\nconst salida = [];\nconst sueltos = [];\nfor (const f of $input.all().map(i => i.json).filter(f => f.name)) {\n   if (solo.length && !solo.some(s => f.name.endsWith(s))) continue;\n   const c = (f.parents || []).map(p => porId[p]).find(Boolean);\n   if (!c) { sueltos.push(f.name); continue; }              \n   salida.push({ json: { id: f.id, name: f.name, fileId: f.id, archivo:\nf.name, mimeType: f.mimeType, acceso: [c.nivel], modificado:\nf.modifiedTime } });\n}\nconst veces = {};\nsalida.forEach(s => { veces[s.json.name] = (veces[s.json.name] || 0) + 1; });\nconst repetidos = Object.keys(veces).filter(n => veces[n] > 1);\nif (repetidos.length) throw new Error('Nombres de archivo repetidos entre carpetas: ' + repetidos.join(', ') + '. Cada nombre debe ser único porque el nivel de acceso se decide por nombre. No cargo nada.');\nif (salida.length === 0) return [{ json: { nada: true, sueltosSinNivel:\nsueltos } }];\nreturn salida;"
+      },
+      "id": "77950e01-6a86-5284-a09c-d7f7e5d37bc4",
+      "name": "Nivel por carpeta",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1328,
+        368
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const FORMA = 'archivo';    \nconst NO_VACIO = v => typeof v === 'string' && v.trim() !== '';\nconst REGLAS = {\n  archivo:    j => j.nada ? null : !NO_VACIO(j.name) ? 'falta «name» (el nombre del archivo)' : !NO_VACIO(j.id) ? 'falta «id» (el id de Drive)' : !\nNO_VACIO(j.mimeType) ? 'falta «mimeType»' : (!Array.isArray(j.acceso) ||\nj.acceso.length === 0) ? 'falta «acceso» (lista con el nivel; sale de la subcarpeta)' : null,\n  documento: j => !NO_VACIO(j.archivo) ? 'falta «archivo» (el nombre del documento)' : typeof j.data !== 'string' ? 'falta «data» (el texto del documento)' : j.data.trim() === '' ? 'el texto de «data» está vacío' : null,\n  trozo:      j => !NO_VACIO(j.archivo) ? 'falta «archivo»' : typeof\nj.seccion !== 'string' ? 'falta «seccion» (puede ser texto vacío, pero tiene que existir)' : !NO_VACIO(j.texto) ? 'falta «texto» o está vacío' : (!\nArray.isArray(j.acceso) || j.acceso.length === 0 || !\nj.acceso.every(NO_VACIO)) ? 'falta «acceso» (lista con al menos un nivel, por ejemplo [\"abierto\"])' : null,\n  vector:     j => !(Array.isArray(j.embeddings) &&\nArray.isArray(j.embeddings[0]) && j.embeddings[0].length > 0 &&\nj.embeddings[0].every(x => typeof x === 'number' && isFinite(x))) ? 'falta «embeddings[0]» con números (la respuesta de Ollama /api/embed)' : null,\n  filas:      j => !Array.isArray(j.filas) || j.filas.length === 0 ? 'falta  «filas» (lista con al menos una fila)' : !Array.isArray(j.archivos) ? 'falta «archivos»' : !NO_VACIO(j.filtro) ? 'falta «filtro»' : j.filas.some(f => !\nNO_VACIO(f.archivo) || !NO_VACIO(f.texto) || !Array.isArray(f.acceso) ||\nf.acceso.length === 0 || !NO_VACIO(f.embedding) || f.embedding[0] !== '[') ?\n'alguna fila no trae archivo, texto, acceso o embedding con forma «[0.1,0.2,…]»' : null,\n  pruebas:   j => !NO_VACIO(j.pregunta) ? 'falta «pregunta» (texto)' : typeof\nj.dato_esperado !== 'string' ? 'falta «dato_esperado» (puede ser texto vacío)' : !NO_VACIO(j.nivel) ? 'falta «nivel»' : typeof j.es_trampa !==\n'boolean' ? 'falta «es_trampa» (true o false)' : null,\n  pregunta: j => !NO_VACIO(j.pregunta) ? 'falta «pregunta» (texto)' : null,\n  respuesta: j => !NO_VACIO(j.respuesta) ? 'falta «respuesta» (texto)' :\nnull,\n};\nif (!REGLAS[FORMA]) throw new Error('Guardia: la FORMA «' + FORMA + '» no existe. Usa: ' + Object.keys(REGLAS).join(' | '));\nconst entrada = $input.all();\nif (entrada.length === 0) throw new Error('Guardia (' + FORMA + '): no llegó ningún item desde «' + $prevNode.name + '».');\nif (entrada.length === 1 && Object.keys(entrada[0].json || {}).length === 0)\nthrow new Error('Guardia (' + FORMA + '): «' + $prevNode.name + '» no devolvió ninguna fila (la consulta salió vacía). Revisa que la tabla tenga datos y que el filtro sea el correcto.');\nentrada.forEach((it, n) => {\n  const problema = REGLAS[FORMA](it.json || {});\n  if (problema) throw new Error('Guardia (' + FORMA + '): el item ' + (n + 1)\n+ ' que llega desde «' + $prevNode.name + '» no sirve: ' + problema + '.');\n});\nreturn entrada;"
+      },
+      "id": "e8dcdd03-eac7-549f-a411-a22fbe4fbf5a",
+      "name": "Guardia · archivo",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1552,
+        368
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "4eeb38aa-3085-5c4b-8bad-fe19ae6d8d2e",
+      "name": "Archivo del aviso",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1776,
+        368
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "e58a2a06-5725-5046-b2cd-3b016f6256d6",
+              "leftValue": "={{ $json.mimeType }}",
+              "rightValue": "application/vnd.google-apps.folder",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            },
+            {
+              "id": "f345bba4-048a-50db-86fa-a3faf30e40b2",
+              "leftValue": "={{ $json.mimeType }}",
+              "rightValue": "application/vnd.google-apps.spreadsheet",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            },
+            {
+              "id": "445ffa32-d371-5a76-bc5e-b5d76f083a41",
+              "leftValue": "={{ $json.id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "6e66b13c-47ee-59d4-8d8d-cd93b48fbe57",
+      "name": "Solo archivos de texto",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        1984,
+        368
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "36bf45c8-3817-55f5-af01-36fc18073a71",
+                    "leftValue": "={{ $json.mimeType }}",
+                    "rightValue": "application/vnd.google-apps.document",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Google Doc"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "e9024749-67a7-5a42-8abf-b9a4bc7cb7ac",
+                    "leftValue": "={{ $json.mimeType }}",
+                    "rightValue": "application/pdf",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "PDF con texto"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra",
+          "renameFallbackOutput": ".md / .txt"
+        }
+      },
+      "id": "8c634474-a30f-5cfb-8e74-0e828f7bf160",
+      "name": "Tipo de archivo",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        2208,
+        368
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $json.id }}",
+          "mode": "id"
+        },
+        "options": {
+          "googleFileConversion": {
+            "conversion": {
+              "docsToFormat": "text/plain"
+            }
+          }
+        }
+      },
+      "id": "73e81748-9d93-5300-a225-f9e400b16442",
+      "name": "Bajar Google Doc",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        2432,
+        160
+      ],
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "YOUR_CREDENTIAL_ID",
+          "name": "YOUR_CREDENTIAL (googleDriveOAuth2Api)"
+        }
+      },
+      "notes": "Select your Google Drive OAuth2 credential."
+    },
+    {
+      "parameters": {
+        "operation": "text",
+        "options": {
+          "encoding": "utf8"
+        }
+      },
+      "id": "4d00dce0-b49d-5e47-b18e-dec0b18a0697",
+      "name": "Texto del Doc",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.1,
+      "position": [
+        2656,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e2e35740-fa45-59bb-b963-1b803518c552",
+              "name": "archivo",
+              "value": "={{ $('Archivo del aviso').item.json.name }}",
+              "type": "string"
+            },
+            {
+              "id": "17843446-edcd-5486-b6f7-85f9dd7f8dcb",
+              "name": "data",
+              "value": "={{ $json.data ?? $json.text ?? '' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "e8f660f6-3543-559e-8e51-9de0f8bb9eae",
+      "name": "Normalizar Doc",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2864,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $json.id }}",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "id": "f2a8c268-c546-5bec-9bc1-883f634530ae",
+      "name": "Bajar PDF",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        2432,
+        368
+      ],
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "YOUR_CREDENTIAL_ID",
+          "name": "YOUR_CREDENTIAL (googleDriveOAuth2Api)"
+        }
+      },
+      "notes": "Select your Google Drive OAuth2 credential."
+    },
+    {
+      "parameters": {
+        "operation": "pdf",
+        "options": {}
+      },
+      "id": "ebae46c7-5761-5714-a7ab-be8dfe79b5d4",
+      "name": "Texto del PDF",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.1,
+      "position": [
+        2656,
+        368
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "5c5250a0-5159-52b7-bdaa-7e0873ed2566",
+              "name": "archivo",
+              "value": "={{ $('Archivo del aviso').item.json.name }}",
+              "type": "string"
+            },
+            {
+              "id": "026f820f-feb8-5d75-b9c1-1526d67e74e6",
+              "name": "data",
+              "value": "={{ $json.data ?? $json.text ?? '' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "464b4015-89e8-5560-bca8-eb62b535da57",
+      "name": "Normalizar PDF",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2864,
+        368
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $json.id }}",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "id": "825f5724-bebe-5764-8bb6-35d19869f91b",
+      "name": "Bajar .md / .txt",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        2432,
+        560
+      ],
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "YOUR_CREDENTIAL_ID",
+          "name": "YOUR_CREDENTIAL (googleDriveOAuth2Api)"
+        }
+      },
+      "notes": "Select your Google Drive OAuth2 credential."
+    },
+    {
+      "parameters": {
+        "operation": "text",
+        "options": {
+          "encoding": "utf8"
+        }
+      },
+      "id": "4d36412e-1ec9-547a-81a4-521b0fe57e5b",
+      "name": "Texto del .md / .txt",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.1,
+      "position": [
+        2656,
+        560
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ce8969d9-3442-591f-8e72-b090acf1cfaf",
+              "name": "archivo",
+              "value": "={{ $('Archivo del aviso').item.json.name }}",
+              "type": "string"
+            },
+            {
+              "id": "5c66db8b-27ea-55c3-9580-1351ab9ca9cb",
+              "name": "data",
+              "value": "={{ $json.data ?? $json.text ?? '' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "556794b8-d7eb-5258-b41d-8b7ea4a68d9c",
+      "name": "Normalizar texto",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2864,
+        560
+      ]
+    },
+    {
+      "parameters": {
+        "numberInputs": 3
+      },
+      "id": "b65614f2-91f8-585b-9881-6c1d3a34cf51",
+      "name": "Juntar",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        3088,
+        368
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const FORMA = 'documento';    \nconst NO_VACIO = v => typeof v === 'string' && v.trim() !== '';\nconst REGLAS = {\n  archivo:    j => j.nada ? null : !NO_VACIO(j.name) ? 'falta «name» (el nombre del archivo)' : !NO_VACIO(j.id) ? 'falta «id» (el id de Drive)' : !\nNO_VACIO(j.mimeType) ? 'falta «mimeType»' : (!Array.isArray(j.acceso) ||\nj.acceso.length === 0) ? 'falta «acceso» (lista con el nivel; sale de la subcarpeta)' : null,\n  documento: j => !NO_VACIO(j.archivo) ? 'falta «archivo» (el nombre del documento)' : typeof j.data !== 'string' ? 'falta «data» (el texto del documento)' : j.data.trim() === '' ? 'el texto de «data» está vacío' : null,\n  trozo:      j => !NO_VACIO(j.archivo) ? 'falta «archivo»' : typeof\nj.seccion !== 'string' ? 'falta «seccion» (puede ser texto vacío, pero tiene que existir)' : !NO_VACIO(j.texto) ? 'falta «texto» o está vacío' : (!\nArray.isArray(j.acceso) || j.acceso.length === 0 || !\nj.acceso.every(NO_VACIO)) ? 'falta «acceso» (lista con al menos un nivel, por ejemplo [\"abierto\"])' : null,\n  vector:     j => !(Array.isArray(j.embeddings) &&\nArray.isArray(j.embeddings[0]) && j.embeddings[0].length > 0 &&\nj.embeddings[0].every(x => typeof x === 'number' && isFinite(x))) ? 'falta «embeddings[0]» con números (la respuesta de Ollama /api/embed)' : null,\n  filas:      j => !Array.isArray(j.filas) || j.filas.length === 0 ? 'falta  «filas» (lista con al menos una fila)' : !Array.isArray(j.archivos) ? 'falta «archivos»' : !NO_VACIO(j.filtro) ? 'falta «filtro»' : j.filas.some(f => !\nNO_VACIO(f.archivo) || !NO_VACIO(f.texto) || !Array.isArray(f.acceso) ||\nf.acceso.length === 0 || !NO_VACIO(f.embedding) || f.embedding[0] !== '[') ?\n'alguna fila no trae archivo, texto, acceso o embedding con forma «[0.1,0.2,…]»' : null,\n  pruebas:   j => !NO_VACIO(j.pregunta) ? 'falta «pregunta» (texto)' : typeof\nj.dato_esperado !== 'string' ? 'falta «dato_esperado» (puede ser texto vacío)' : !NO_VACIO(j.nivel) ? 'falta «nivel»' : typeof j.es_trampa !==\n'boolean' ? 'falta «es_trampa» (true o false)' : null,\n  pregunta: j => !NO_VACIO(j.pregunta) ? 'falta «pregunta» (texto)' : null,\n  respuesta: j => !NO_VACIO(j.respuesta) ? 'falta «respuesta» (texto)' :\nnull,\n};\nif (!REGLAS[FORMA]) throw new Error('Guardia: la FORMA «' + FORMA + '» no existe. Usa: ' + Object.keys(REGLAS).join(' | '));\nconst entrada = $input.all();\nif (entrada.length === 0) throw new Error('Guardia (' + FORMA + '): no llegó ningún item desde «' + $prevNode.name + '».');\nif (entrada.length === 1 && Object.keys(entrada[0].json || {}).length === 0)\nthrow new Error('Guardia (' + FORMA + '): «' + $prevNode.name + '» no devolvió ninguna fila (la consulta salió vacía). Revisa que la tabla tenga datos y que el filtro sea el correcto.');\nentrada.forEach((it, n) => {\n  const problema = REGLAS[FORMA](it.json || {});\n  if (problema) throw new Error('Guardia (' + FORMA + '): el item ' + (n + 1)\n+ ' que llega desde «' + $prevNode.name + '» no sirve: ' + problema + '.');\n});\nreturn entrada;"
+      },
+      "id": "24fc2f18-0be9-50a2-a67f-3e3952a9f9db",
+      "name": "Guardia · documento",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3312,
+        368
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const ESTRICTO = true;   \n\nfunction limpiarTexto(entrada) {\n\n   const ESP = { 0x20AC:0x80, 0x201A:0x82, 0x0192:0x83, 0x201E:0x84,\n0x2026:0x85, 0x2020:0x86, 0x2021:0x87, 0x02C6:0x88, 0x2030:0x89, 0x0160:0x8A,\n0x2039:0x8B, 0x0152:0x8C, 0x017D:0x8E, 0x2018:0x91, 0x2019:0x92, 0x201C:0x93,\n0x201D:0x94, 0x2022:0x95, 0x2013:0x96, 0x2014:0x97, 0x02DC:0x98, 0x2122:0x99,\n0x0161:0x9A, 0x203A:0x9B, 0x0153:0x9C, 0x017E:0x9E, 0x0178:0x9F };\n   const aByte = (ch) => { const c = ch.codePointAt(0); return c <= 0xFF ? c :\n(ESP[c] ?? -1); };\n   const CONT = '[\\\\u0080-\\\\u00BF\\\\u0152\\\\u0153\\\\u0160\\\\u0161\\\\u0178\\\\u017D\\\\u017E\\\\u0192\\\\u02C6\\\\u02DC\\\\u2013\\\\u2014\\\\u2018-\\\\u201E\\\\u2020-\\\\u2022\\\\u2026\\\\u2030\\\\u2039\\\\u203A\\\\u20AC\\\\u2122]';\n   const PATRON = new RegExp('[\\\\u00C2-\\\\u00DF]' + CONT + '|[\\\\u00E0-\\\\u00EF]'\n+ CONT + '{2}|[\\\\u00F0-\\\\u00F4]' + CONT + '{3}', 'g');\n   let texto = String(entrada ?? '');\n   let arreglos = 0;\n   for (let vuelta = 0; vuelta < 2; vuelta++) {             \n      let cambios = 0;\n      texto = texto.replace(PATRON, (m) => {\n        const bytes = Array.from(m).map(aByte);\n        if (bytes.some(b => b < 0)) return m;\n        const buf = Buffer.from(bytes);\n        const r = buf.toString('utf8');\n        if (r.includes('\\uFFFD') || !Buffer.from(r, 'utf8').equals(buf)) return m;     \n        cambios++; return r;\n      });\n      arreglos += cambios;\n      if (!cambios) break;\n   }\n   const antes = texto;\n   texto = texto\n      .replace(/^\\uFEFF/, '').replace(/[\\uFEFF\\u200B\\u00AD]/g, '') \n      .replace(/&nbsp;|\\u00A0/gi, ' ')                                  \n      .replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g,\n'>').replace(/&quot;/g, '\"').replace(/&#39;|&apos;/g, \"'\")\n      .replace(/\\r\\n?/g, '\\n')\n      .normalize('NFC');                                                \n   const quedan = (texto.match(/[ÂÃâ][\\u0080-¿ŒœŠšŸŽžƒˆ˜–—‘-„†-•…‰‹›€™]|�|Ã(?=[a-z\\s]{1})/g) || []).length;\n   return { texto, arreglos, quedan, otros: antes !== texto };\n}\n\nconst salida = [];\nconst rotos = [];\n\nfor (const item of $input.all()) {\n   const r = limpiarTexto(item.json.data ?? item.json.text ?? '');\n   if (r.quedan > 0) rotos.push((item.json.archivo || 'sin-nombre') + ' (' +\nr.quedan + ' marcas)');\n   salida.push({ json: { ...item.json, data: r.texto, reparado: r.arreglos,\nsospechoso: r.quedan } });\n}\nif (ESTRICTO && rotos.length) {\n   throw new Error('Texto roto que no se pudo reparar en: ' + rotos.join(', ')\n+ '. Revisa la codificación del archivo y vuelve a subirlo.');\n}\nreturn salida;"
+      },
+      "id": "14fba65b-48b2-5d39-bd9c-132e0648e2e5",
+      "name": "Limpiar texto",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3536,
+        368
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const FORMA = 'documento';    \nconst NO_VACIO = v => typeof v === 'string' && v.trim() !== '';\nconst REGLAS = {\n  archivo:    j => j.nada ? null : !NO_VACIO(j.name) ? 'falta «name» (el nombre del archivo)' : !NO_VACIO(j.id) ? 'falta «id» (el id de Drive)' : !\nNO_VACIO(j.mimeType) ? 'falta «mimeType»' : (!Array.isArray(j.acceso) ||\nj.acceso.length === 0) ? 'falta «acceso» (lista con el nivel; sale de la subcarpeta)' : null,\n  documento: j => !NO_VACIO(j.archivo) ? 'falta «archivo» (el nombre del documento)' : typeof j.data !== 'string' ? 'falta «data» (el texto del documento)' : j.data.trim() === '' ? 'el texto de «data» está vacío' : null,\n  trozo:      j => !NO_VACIO(j.archivo) ? 'falta «archivo»' : typeof\nj.seccion !== 'string' ? 'falta «seccion» (puede ser texto vacío, pero tiene que existir)' : !NO_VACIO(j.texto) ? 'falta «texto» o está vacío' : (!\nArray.isArray(j.acceso) || j.acceso.length === 0 || !\nj.acceso.every(NO_VACIO)) ? 'falta «acceso» (lista con al menos un nivel, por ejemplo [\"abierto\"])' : null,\n  vector:     j => !(Array.isArray(j.embeddings) &&\nArray.isArray(j.embeddings[0]) && j.embeddings[0].length > 0 &&\nj.embeddings[0].every(x => typeof x === 'number' && isFinite(x))) ? 'falta «embeddings[0]» con números (la respuesta de Ollama /api/embed)' : null,\n  filas:      j => !Array.isArray(j.filas) || j.filas.length === 0 ? 'falta  «filas» (lista con al menos una fila)' : !Array.isArray(j.archivos) ? 'falta «archivos»' : !NO_VACIO(j.filtro) ? 'falta «filtro»' : j.filas.some(f => !\nNO_VACIO(f.archivo) || !NO_VACIO(f.texto) || !Array.isArray(f.acceso) ||\nf.acceso.length === 0 || !NO_VACIO(f.embedding) || f.embedding[0] !== '[') ?\n'alguna fila no trae archivo, texto, acceso o embedding con forma «[0.1,0.2,…]»' : null,\n  pruebas:   j => !NO_VACIO(j.pregunta) ? 'falta «pregunta» (texto)' : typeof\nj.dato_esperado !== 'string' ? 'falta «dato_esperado» (puede ser texto vacío)' : !NO_VACIO(j.nivel) ? 'falta «nivel»' : typeof j.es_trampa !==\n'boolean' ? 'falta «es_trampa» (true o false)' : null,\n  pregunta: j => !NO_VACIO(j.pregunta) ? 'falta «pregunta» (texto)' : null,\n  respuesta: j => !NO_VACIO(j.respuesta) ? 'falta «respuesta» (texto)' :\nnull,\n};\nif (!REGLAS[FORMA]) throw new Error('Guardia: la FORMA «' + FORMA + '» no existe. Usa: ' + Object.keys(REGLAS).join(' | '));\nconst entrada = $input.all();\nif (entrada.length === 0) throw new Error('Guardia (' + FORMA + '): no llegó ningún item desde «' + $prevNode.name + '».');\nif (entrada.length === 1 && Object.keys(entrada[0].json || {}).length === 0)\nthrow new Error('Guardia (' + FORMA + '): «' + $prevNode.name + '» no devolvió ninguna fila (la consulta salió vacía). Revisa que la tabla tenga datos y que el filtro sea el correcto.');\nentrada.forEach((it, n) => {\n  const problema = REGLAS[FORMA](it.json || {});\n  if (problema) throw new Error('Guardia (' + FORMA + '): el item ' + (n + 1)\n+ ' que llega desde «' + $prevNode.name + '» no sirve: ' + problema + '.');\n});\nreturn entrada;"
+      },
+      "id": "405a6919-ac14-5596-ac15-f5741e6cd5d6",
+      "name": "Guardia · documento limpio",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3744,
+        368
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const TAMANO = 800;\nconst ACCESO = /^\\s*acceso\\s*:\\s*(.+?)\\s*$/im;\nconst salida = [];\nconst cfg = $('Config').first().json;\nlet niveles = null;\n\ntry { niveles = new Map($('Archivo del aviso').all().filter(i =>\ni.json.name).map(i => [i.json.name, i.json.acceso])); } catch (e) { niveles =\nnull; }\nconst unico = String(cfg.accesoUnico || '').split(',').map(s =>\ns.trim()).filter(Boolean);\nif (!niveles && unico.length === 0) throw new Error('Config.accesoUnico está vacío o no existe, y tampoco existe el nodo «Archivo del aviso»: no sé qué nivel darle a los documentos. Escribe el nivel en Config.accesoUnico (por ejemplo abierto).');\n\nfunction partir(texto) {\n   if (texto.length <= TAMANO) return [texto];\n   const trozos = []; let actual = '';\n   for (const p of texto.split('\\n').map(x => x.trim()).filter(Boolean)) {\n      if (actual && actual.length + p.length + 1 > TAMANO)\n{ trozos.push(actual); actual = p; }\n      else actual = actual ? actual + '\\n' + p : p;\n      while (actual.length > TAMANO) { trozos.push(actual.slice(0, TAMANO));\nactual = actual.slice(TAMANO - 100); }\n   }\n   if (actual) trozos.push(actual);\n   return trozos;\n}\n\nfor (const item of $input.all()) {\n   const archivo = item.json.archivo || 'sin-nombre';\n   let texto = String(item.json.data ?? item.json.text ?? '').replace(/\\r/g,\n'');\n   const acceso = niveles ? niveles.get(archivo) : unico;\n   if (!Array.isArray(acceso) || acceso.length === 0) continue;     \n   const m = texto.slice(0, 300).match(ACCESO);\n   if (m) texto = texto.replace(m[0], '');     \n   const secciones = []; let titulo = ''; let cuerpo = [];\n   for (const linea of texto.split('\\n')) {\n      const t = linea.match(/^#{1,6}\\s+(.*)$/);\n      if (t) { if (cuerpo.join('').trim()) secciones.push([titulo,\ncuerpo.join('\\n').trim()]); titulo = t[1].trim(); cuerpo = []; }\n      else cuerpo.push(linea);\n   }\n   if (cuerpo.join('').trim()) secciones.push([titulo,\ncuerpo.join('\\n').trim()]);\n   for (const [sec, cuerpoSec] of secciones) {\n      for (const t of partir(cuerpoSec)) {\n         salida.push({ json: { archivo, seccion: sec, texto: (sec ? sec + '\\n' :\n'') + t, acceso } });\n      }\n   }\n}\n\nif (salida.length === 0) throw new Error('No salió ningún trozo: los documentos están vacíos o ninguno tiene nivel de acceso. Revisa «Archivo del aviso» o Config.accesoUnico.');\nreturn salida;"
+      },
+      "id": "1bbdfe6c-38a1-5b6c-ab9c-4d1fa6f14fed",
+      "name": "Trozos y acceso",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3968,
+        368
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const FORMA = 'trozo';    \nconst NO_VACIO = v => typeof v === 'string' && v.trim() !== '';\nconst REGLAS = {\n  archivo:    j => j.nada ? null : !NO_VACIO(j.name) ? 'falta «name» (el nombre del archivo)' : !NO_VACIO(j.id) ? 'falta «id» (el id de Drive)' : !\nNO_VACIO(j.mimeType) ? 'falta «mimeType»' : (!Array.isArray(j.acceso) ||\nj.acceso.length === 0) ? 'falta «acceso» (lista con el nivel; sale de la subcarpeta)' : null,\n  documento: j => !NO_VACIO(j.archivo) ? 'falta «archivo» (el nombre del documento)' : typeof j.data !== 'string' ? 'falta «data» (el texto del documento)' : j.data.trim() === '' ? 'el texto de «data» está vacío' : null,\n  trozo:      j => !NO_VACIO(j.archivo) ? 'falta «archivo»' : typeof\nj.seccion !== 'string' ? 'falta «seccion» (puede ser texto vacío, pero tiene que existir)' : !NO_VACIO(j.texto) ? 'falta «texto» o está vacío' : (!\nArray.isArray(j.acceso) || j.acceso.length === 0 || !\nj.acceso.every(NO_VACIO)) ? 'falta «acceso» (lista con al menos un nivel, por ejemplo [\"abierto\"])' : null,\n  vector:     j => !(Array.isArray(j.embeddings) &&\nArray.isArray(j.embeddings[0]) && j.embeddings[0].length > 0 &&\nj.embeddings[0].every(x => typeof x === 'number' && isFinite(x))) ? 'falta «embeddings[0]» con números (la respuesta de Ollama /api/embed)' : null,\n  filas:      j => !Array.isArray(j.filas) || j.filas.length === 0 ? 'falta  «filas» (lista con al menos una fila)' : !Array.isArray(j.archivos) ? 'falta «archivos»' : !NO_VACIO(j.filtro) ? 'falta «filtro»' : j.filas.some(f => !\nNO_VACIO(f.archivo) || !NO_VACIO(f.texto) || !Array.isArray(f.acceso) ||\nf.acceso.length === 0 || !NO_VACIO(f.embedding) || f.embedding[0] !== '[') ?\n'alguna fila no trae archivo, texto, acceso o embedding con forma «[0.1,0.2,…]»' : null,\n  pruebas:   j => !NO_VACIO(j.pregunta) ? 'falta «pregunta» (texto)' : typeof\nj.dato_esperado !== 'string' ? 'falta «dato_esperado» (puede ser texto vacío)' : !NO_VACIO(j.nivel) ? 'falta «nivel»' : typeof j.es_trampa !==\n'boolean' ? 'falta «es_trampa» (true o false)' : null,\n  pregunta: j => !NO_VACIO(j.pregunta) ? 'falta «pregunta» (texto)' : null,\n  respuesta: j => !NO_VACIO(j.respuesta) ? 'falta «respuesta» (texto)' :\nnull,\n};\nif (!REGLAS[FORMA]) throw new Error('Guardia: la FORMA «' + FORMA + '» no existe. Usa: ' + Object.keys(REGLAS).join(' | '));\nconst entrada = $input.all();\nif (entrada.length === 0) throw new Error('Guardia (' + FORMA + '): no llegó ningún item desde «' + $prevNode.name + '».');\nif (entrada.length === 1 && Object.keys(entrada[0].json || {}).length === 0)\nthrow new Error('Guardia (' + FORMA + '): «' + $prevNode.name + '» no devolvió ninguna fila (la consulta salió vacía). Revisa que la tabla tenga datos y que el filtro sea el correcto.');\nentrada.forEach((it, n) => {\n  const problema = REGLAS[FORMA](it.json || {});\n  if (problema) throw new Error('Guardia (' + FORMA + '): el item ' + (n + 1)\n+ ' que llega desde «' + $prevNode.name + '» no sirve: ' + problema + '.');\n});\nreturn entrada;"
+      },
+      "id": "a3f37c08-9001-57ad-b9cf-c79d156821c8",
+      "name": "Guardia · trozo",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4192,
+        368
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Config').first().json.ollamaUrl }}/api/embed",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({model:'embeddinggemma',input:$json.texto}) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "bc6e124a-9ecd-5af4-9a6b-f1daf5827c88",
+      "name": "Vector",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        4416,
+        368
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const FORMA = 'vector';    \nconst NO_VACIO = v => typeof v === 'string' && v.trim() !== '';\nconst REGLAS = {\n  archivo:    j => j.nada ? null : !NO_VACIO(j.name) ? 'falta «name» (el nombre del archivo)' : !NO_VACIO(j.id) ? 'falta «id» (el id de Drive)' : !\nNO_VACIO(j.mimeType) ? 'falta «mimeType»' : (!Array.isArray(j.acceso) ||\nj.acceso.length === 0) ? 'falta «acceso» (lista con el nivel; sale de la subcarpeta)' : null,\n  documento: j => !NO_VACIO(j.archivo) ? 'falta «archivo» (el nombre del documento)' : typeof j.data !== 'string' ? 'falta «data» (el texto del documento)' : j.data.trim() === '' ? 'el texto de «data» está vacío' : null,\n  trozo:      j => !NO_VACIO(j.archivo) ? 'falta «archivo»' : typeof\nj.seccion !== 'string' ? 'falta «seccion» (puede ser texto vacío, pero tiene que existir)' : !NO_VACIO(j.texto) ? 'falta «texto» o está vacío' : (!\nArray.isArray(j.acceso) || j.acceso.length === 0 || !\nj.acceso.every(NO_VACIO)) ? 'falta «acceso» (lista con al menos un nivel, por ejemplo [\"abierto\"])' : null,\n  vector:     j => !(Array.isArray(j.embeddings) &&\nArray.isArray(j.embeddings[0]) && j.embeddings[0].length > 0 &&\nj.embeddings[0].every(x => typeof x === 'number' && isFinite(x))) ? 'falta «embeddings[0]» con números (la respuesta de Ollama /api/embed)' : null,\n  filas:      j => !Array.isArray(j.filas) || j.filas.length === 0 ? 'falta  «filas» (lista con al menos una fila)' : !Array.isArray(j.archivos) ? 'falta «archivos»' : !NO_VACIO(j.filtro) ? 'falta «filtro»' : j.filas.some(f => !\nNO_VACIO(f.archivo) || !NO_VACIO(f.texto) || !Array.isArray(f.acceso) ||\nf.acceso.length === 0 || !NO_VACIO(f.embedding) || f.embedding[0] !== '[') ?\n'alguna fila no trae archivo, texto, acceso o embedding con forma «[0.1,0.2,…]»' : null,\n  pruebas:   j => !NO_VACIO(j.pregunta) ? 'falta «pregunta» (texto)' : typeof\nj.dato_esperado !== 'string' ? 'falta «dato_esperado» (puede ser texto vacío)' : !NO_VACIO(j.nivel) ? 'falta «nivel»' : typeof j.es_trampa !==\n'boolean' ? 'falta «es_trampa» (true o false)' : null,\n  pregunta: j => !NO_VACIO(j.pregunta) ? 'falta «pregunta» (texto)' : null,\n  respuesta: j => !NO_VACIO(j.respuesta) ? 'falta «respuesta» (texto)' :\nnull,\n};\nif (!REGLAS[FORMA]) throw new Error('Guardia: la FORMA «' + FORMA + '» no existe. Usa: ' + Object.keys(REGLAS).join(' | '));\nconst entrada = $input.all();\nif (entrada.length === 0) throw new Error('Guardia (' + FORMA + '): no llegó ningún item desde «' + $prevNode.name + '».');\nif (entrada.length === 1 && Object.keys(entrada[0].json || {}).length === 0)\nthrow new Error('Guardia (' + FORMA + '): «' + $prevNode.name + '» no devolvió ninguna fila (la consulta salió vacía). Revisa que la tabla tenga datos y que el filtro sea el correcto.');\nentrada.forEach((it, n) => {\n  const problema = REGLAS[FORMA](it.json || {});\n  if (problema) throw new Error('Guardia (' + FORMA + '): el item ' + (n + 1)\n+ ' que llega desde «' + $prevNode.name + '» no sirve: ' + problema + '.');\n});\nreturn entrada;"
+      },
+      "id": "fe199b54-1bb0-504c-8b4d-e3de9171f30f",
+      "name": "Guardia · vector",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4624,
+        368
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const DIM = 768;   \nconst trozos = $('Trozos y acceso').all();\nconst vectores = $input.all();\nif (vectores.length !== trozos.length) throw new Error('Armar filas: hay ' +\ntrozos.length + ' trozos y llegaron ' + vectores.length + ' vectores. «Vector» tiene que correr una vez por trozo y sin «Continue On Fail».');\nconst filas = trozos.map((t, i) => {\n  const v = vectores[i].json.embeddings && vectores[i].json.embeddings[0];\n  if (!Array.isArray(v) || v.length !== DIM || v.some(x => typeof x !==\n'number' || !isFinite(x))) {\n    throw new Error('Armar filas: el vector del trozo ' + (i + 1) + ' («' +\n\nt.json.archivo + '» · ' + (t.json.seccion || 'sin título') + ') no sirve: tiene ' + (Array.isArray(v) ? v.length : 'nada') + ' números y se esperaban '\n+ DIM + '. Revisa que «Vector» use el modelo embeddinggemma.');\n  }\n  return { archivo: t.json.archivo, pagina: null, seccion: t.json.seccion,\ntexto: t.json.texto, acceso: t.json.acceso, embedding: '[' + v.map(x =>\nNumber(x.toPrecision(6))).join(',') + ']' };\n});\nconst archivos = [...new Set(filas.map(f => f.archivo))];\nconst esc = a => String(a).replace(/\\\\/g, '\\\\\\\\').replace(/\"/g, '\\\\\"');\nconst filtro = 'in.(' + archivos.map(a => '\"' + esc(a) + '\"').join(',') + ')';\n// Safety: the DELETE below must always carry an explicit PostgREST operator and at least one name.\nif (archivos.length === 0 || archivos.some(a => !String(a).trim()) || !/^in\\.\\(\"[\\s\\S]+\"\\)$/.test(filtro)) throw new Error('Armar filas: filtro de borrado vacío o inválido (' + filtro + '). No borro nada.');\nreturn [{ json: { filas, archivos, filtro } }];"
+      },
+      "id": "2e5bb87b-cf9d-5668-86c4-46b2c9d8f22a",
+      "name": "Armar filas",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4848,
+        368
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const FORMA = 'filas';    \nconst NO_VACIO = v => typeof v === 'string' && v.trim() !== '';\nconst REGLAS = {\n  archivo:    j => j.nada ? null : !NO_VACIO(j.name) ? 'falta «name» (el nombre del archivo)' : !NO_VACIO(j.id) ? 'falta «id» (el id de Drive)' : !\nNO_VACIO(j.mimeType) ? 'falta «mimeType»' : (!Array.isArray(j.acceso) ||\nj.acceso.length === 0) ? 'falta «acceso» (lista con el nivel; sale de la subcarpeta)' : null,\n  documento: j => !NO_VACIO(j.archivo) ? 'falta «archivo» (el nombre del documento)' : typeof j.data !== 'string' ? 'falta «data» (el texto del documento)' : j.data.trim() === '' ? 'el texto de «data» está vacío' : null,\n  trozo:      j => !NO_VACIO(j.archivo) ? 'falta «archivo»' : typeof\nj.seccion !== 'string' ? 'falta «seccion» (puede ser texto vacío, pero tiene que existir)' : !NO_VACIO(j.texto) ? 'falta «texto» o está vacío' : (!\nArray.isArray(j.acceso) || j.acceso.length === 0 || !\nj.acceso.every(NO_VACIO)) ? 'falta «acceso» (lista con al menos un nivel, por ejemplo [\"abierto\"])' : null,\n  vector:     j => !(Array.isArray(j.embeddings) &&\nArray.isArray(j.embeddings[0]) && j.embeddings[0].length > 0 &&\nj.embeddings[0].every(x => typeof x === 'number' && isFinite(x))) ? 'falta «embeddings[0]» con números (la respuesta de Ollama /api/embed)' : null,\n  filas:      j => !Array.isArray(j.filas) || j.filas.length === 0 ? 'falta  «filas» (lista con al menos una fila)' : !Array.isArray(j.archivos) ? 'falta «archivos»' : !NO_VACIO(j.filtro) ? 'falta «filtro»' : j.filas.some(f => !\nNO_VACIO(f.archivo) || !NO_VACIO(f.texto) || !Array.isArray(f.acceso) ||\nf.acceso.length === 0 || !NO_VACIO(f.embedding) || f.embedding[0] !== '[') ?\n'alguna fila no trae archivo, texto, acceso o embedding con forma «[0.1,0.2,…]»' : null,\n  pruebas:   j => !NO_VACIO(j.pregunta) ? 'falta «pregunta» (texto)' : typeof\nj.dato_esperado !== 'string' ? 'falta «dato_esperado» (puede ser texto vacío)' : !NO_VACIO(j.nivel) ? 'falta «nivel»' : typeof j.es_trampa !==\n'boolean' ? 'falta «es_trampa» (true o false)' : null,\n  pregunta: j => !NO_VACIO(j.pregunta) ? 'falta «pregunta» (texto)' : null,\n  respuesta: j => !NO_VACIO(j.respuesta) ? 'falta «respuesta» (texto)' :\nnull,\n};\nif (!REGLAS[FORMA]) throw new Error('Guardia: la FORMA «' + FORMA + '» no existe. Usa: ' + Object.keys(REGLAS).join(' | '));\nconst entrada = $input.all();\nif (entrada.length === 0) throw new Error('Guardia (' + FORMA + '): no llegó ningún item desde «' + $prevNode.name + '».');\nif (entrada.length === 1 && Object.keys(entrada[0].json || {}).length === 0)\nthrow new Error('Guardia (' + FORMA + '): «' + $prevNode.name + '» no devolvió ninguna fila (la consulta salió vacía). Revisa que la tabla tenga datos y que el filtro sea el correcto.');\nentrada.forEach((it, n) => {\n  const problema = REGLAS[FORMA](it.json || {});\n  if (problema) throw new Error('Guardia (' + FORMA + '): el item ' + (n + 1)\n+ ' que llega desde «' + $prevNode.name + '» no sirve: ' + problema + '.');\n});\nreturn entrada;"
+      },
+      "id": "6de020bf-0aab-5638-a8df-2aeceb634c93",
+      "name": "Guardia · filas",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5072,
+        368
+      ]
+    },
+    {
+      "parameters": {
+        "method": "DELETE",
+        "url": "={{ $('Config').first().json.supabaseUrl + '/rest/v1/trozos?archivo=' + encodeURIComponent($json.filtro) }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Prefer",
+              "value": "return=minimal"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "9b8b4cc0-d2a8-5f9a-8391-2bf4ae73e7e5",
+      "name": "Borrar versión anterior",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        5296,
+        368
+      ],
+      "notesInFlow": true,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "YOUR_CREDENTIAL_ID",
+          "name": "YOUR_CREDENTIAL (httpHeaderAuth)"
+        }
+      },
+      "notes": "Select a Header Auth credential: header name `apikey`, value = your Supabase SERVICE ROLE (secret) key. Server-side use only; never expose it in a browser."
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Config').first().json.supabaseUrl }}/rest/v1/trozos",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Prefer",
+              "value": "return=minimal"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($('Armar filas').first().json.filas) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "9538c345-5dcf-5e8f-b539-6422786b742f",
+      "name": "Guardar en Supabase",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        5504,
+        368
+      ],
+      "notesInFlow": true,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "YOUR_CREDENTIAL_ID",
+          "name": "YOUR_CREDENTIAL (httpHeaderAuth)"
+        }
+      },
+      "notes": "Select a Header Auth credential: header name `apikey`, value = your Supabase SERVICE ROLE (secret) key. Server-side use only; never expose it in a browser."
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "99f592ab-b10c-50a8-a007-50cc588b137e",
+              "name": "trozos_guardados",
+              "value": "={{ $('Armar filas').first().json.filas.length }}",
+              "type": "string"
+            },
+            {
+              "id": "0c47831f-5289-5304-8ff3-704284d32fdf",
+              "name": "documentos",
+              "value": "={{ $('Armar filas').first().json.archivos.join(', ') }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "f9ea1eae-1ce3-509c-8401-dd47594269a5",
+      "name": "Resumen",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        5728,
+        368
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 1 · Load documents\nConfig: set carpetaMadreId, supabaseUrl and ollamaUrl. Every YOUR_* placeholder must be replaced: the flow stops with a clear message otherwise.\nCredentials: Google Drive on every Drive node; a Header Auth credential with the Supabase SERVICE ROLE (secret) key on the two write nodes (`Borrar versión anterior`, `Guardar en Supabase`).\n\nDrive layout: one parent folder with one subfolder per access level (for example Abierto, Interno). The lowercased subfolder name becomes the access level; `abierto` is the public level. Supported: Google Docs, text PDFs, .md and .txt (no OCR). File names must be unique across subfolders: the flow stops on duplicates.\n\nFirst run: minutos=0 loads everything. A re-run replaces each document by name (delete, then insert), so loading is repeatable. If no file matches, the Filter ends the run without writing.\n\nDatabase: run sql/01 to sql/04 first (chunks table with embedding vector(768), search functions, RLS). Embedding model: embeddinggemma (768 dimensions); if you change it, change the vector size in sql/01 and DIM in `Armar filas`.",
+        "height": 440,
+        "width": 1400
+      },
+      "id": "49c3bef9-d24e-500a-a278-7a7fd41578c1",
+      "name": "LEER ANTES DE EJECUTAR",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -120
+      ]
+    }
+  ],
+  "connections": {
+    "Probar manualmente": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "Revisar Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Subcarpetas": {
+      "main": [
+        [
+          {
+            "node": "Armar consulta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Armar consulta": {
+      "main": [
+        [
+          {
+            "node": "Archivos recientes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Archivos recientes": {
+      "main": [
+        [
+          {
+            "node": "Nivel por carpeta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Nivel por carpeta": {
+      "main": [
+        [
+          {
+            "node": "Guardia · archivo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Guardia · archivo": {
+      "main": [
+        [
+          {
+            "node": "Archivo del aviso",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Archivo del aviso": {
+      "main": [
+        [
+          {
+            "node": "Solo archivos de texto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Solo archivos de texto": {
+      "main": [
+        [
+          {
+            "node": "Tipo de archivo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tipo de archivo": {
+      "main": [
+        [
+          {
+            "node": "Bajar Google Doc",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Bajar PDF",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Bajar .md / .txt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bajar Google Doc": {
+      "main": [
+        [
+          {
+            "node": "Texto del Doc",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Texto del Doc": {
+      "main": [
+        [
+          {
+            "node": "Normalizar Doc",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalizar Doc": {
+      "main": [
+        [
+          {
+            "node": "Juntar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bajar PDF": {
+      "main": [
+        [
+          {
+            "node": "Texto del PDF",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Texto del PDF": {
+      "main": [
+        [
+          {
+            "node": "Normalizar PDF",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalizar PDF": {
+      "main": [
+        [
+          {
+            "node": "Juntar",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Bajar .md / .txt": {
+      "main": [
+        [
+          {
+            "node": "Texto del .md / .txt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Texto del .md / .txt": {
+      "main": [
+        [
+          {
+            "node": "Normalizar texto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalizar texto": {
+      "main": [
+        [
+          {
+            "node": "Juntar",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Juntar": {
+      "main": [
+        [
+          {
+            "node": "Guardia · documento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Guardia · documento": {
+      "main": [
+        [
+          {
+            "node": "Limpiar texto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limpiar texto": {
+      "main": [
+        [
+          {
+            "node": "Guardia · documento limpio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Guardia · documento limpio": {
+      "main": [
+        [
+          {
+            "node": "Trozos y acceso",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Trozos y acceso": {
+      "main": [
+        [
+          {
+            "node": "Guardia · trozo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Guardia · trozo": {
+      "main": [
+        [
+          {
+            "node": "Vector",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Vector": {
+      "main": [
+        [
+          {
+            "node": "Guardia · vector",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Guardia · vector": {
+      "main": [
+        [
+          {
+            "node": "Armar filas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Armar filas": {
+      "main": [
+        [
+          {
+            "node": "Guardia · filas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Guardia · filas": {
+      "main": [
+        [
+          {
+            "node": "Borrar versión anterior",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Borrar versión anterior": {
+      "main": [
+        [
+          {
+            "node": "Guardar en Supabase",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Guardar en Supabase": {
+      "main": [
+        [
+          {
+            "node": "Resumen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Revisar Config": {
+      "main": [
+        [
+          {
+            "node": "Subcarpetas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

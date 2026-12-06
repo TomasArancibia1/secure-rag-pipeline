@@ -1,0 +1,354 @@
+{
+  "name": "RAG · 05 Delete a document",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "2ea52a69-61c9-54fe-a646-826b51cf17f3",
+      "name": "Probar manualmente",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        368
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f86ef59f-ec38-5744-a996-906eda17b465",
+              "name": "carpetaMadreId",
+              "value": "YOUR_DRIVE_FOLDER_ID",
+              "type": "string"
+            },
+            {
+              "id": "666c3568-407a-5c9f-8132-4bb93804e908",
+              "name": "minutos",
+              "value": 0,
+              "type": "number"
+            },
+            {
+              "id": "aadca811-a552-55ec-b781-5f4e3705cacc",
+              "name": "soloTerminan",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "dd114803-7714-5b2d-ac74-f194b7326899",
+              "name": "supabaseUrl",
+              "value": "https://YOUR_SUPABASE_PROJECT.supabase.co",
+              "type": "string"
+            },
+            {
+              "id": "9ed33e34-217f-5255-8a26-008a8dab6294",
+              "name": "accesoUnico",
+              "value": "abierto",
+              "type": "string"
+            },
+            {
+              "id": "42821fc7-b3df-5597-9175-d4d59c93c86f",
+              "name": "niveles",
+              "value": "interno",
+              "type": "string"
+            },
+            {
+              "id": "debdecf6-014b-58b8-bfdf-7ada70d56ba0",
+              "name": "umbralTrampa",
+              "value": 0.7,
+              "type": "number"
+            },
+            {
+              "id": "25d6962e-aac7-5f5d-9415-7199546eb952",
+              "name": "umbralRespuesta",
+              "value": 0.5,
+              "type": "number"
+            },
+            {
+              "id": "4c613ad8-564f-5609-a034-fc8865dd9abe",
+              "name": "modoCita",
+              "value": "marcar",
+              "type": "string"
+            },
+            {
+              "id": "ecd88a8d-8a1d-53ec-8617-1e2271e5d8c5",
+              "name": "aplicar",
+              "value": "no",
+              "type": "string"
+            },
+            {
+              "id": "9a32b15f-f31d-58d3-aba1-278ecc536a3b",
+              "name": "forzar",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "6de261b7-d373-592b-b1d3-fb25652e8825",
+              "name": "personaEmail",
+              "value": "YOUR_EMAIL",
+              "type": "string"
+            },
+            {
+              "id": "0ceb41d6-736c-5461-bf4a-55bef2162509",
+              "name": "personaClave",
+              "value": "CHANGE_ME",
+              "type": "string"
+            },
+            {
+              "id": "3a606aaf-46a8-5d6c-b742-1160fc103037",
+              "name": "K",
+              "value": 3,
+              "type": "number"
+            },
+            {
+              "id": "55c7ddaa-4c64-5935-84f5-0286d7234d5c",
+              "name": "minimoAciertos",
+              "value": 80,
+              "type": "number"
+            },
+            {
+              "id": "4ba90f3e-7e02-50dd-8793-5ca5d9e3eb3a",
+              "name": "archivoABorrar",
+              "value": "YOUR_FILE_NAME.md",
+              "type": "string"
+            },
+            {
+              "id": "92e87090-a0fc-537d-bcd8-722f70931dc2",
+              "name": "ollamaUrl",
+              "value": "http://127.0.0.1:11434",
+              "type": "string"
+            },
+            {
+              "id": "3de50c37-276b-5894-984e-e251722f7624",
+              "name": "usarLogin",
+              "value": true,
+              "type": "boolean"
+            },
+            {
+              "id": "0688630a-fe17-5884-8767-adfac837f611",
+              "name": "pregunta",
+              "value": "¿Cuántos días de vacaciones tengo?",
+              "type": "string"
+            },
+            {
+              "id": "c33dcf0d-2aee-5a42-8aae-07df3b0706db",
+              "name": "telegramChatId",
+              "value": "YOUR_TELEGRAM_CHAT_ID",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "e9e81d47-f28e-5dfa-a52a-204c78511adf",
+      "name": "Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        224,
+        368
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const cfg = $('Config').first().json;\nconst problems = [];\nconst unset = (v, ...ph) => { const s = String(v ?? '').trim(); return s === '' || ph.some(p => s.includes(p)); };\nif (unset(cfg.supabaseUrl, 'YOUR_SUPABASE_PROJECT') || !/^https:\\/\\//.test(String(cfg.supabaseUrl))) problems.push('Config.supabaseUrl is not set: replace YOUR_SUPABASE_PROJECT with your project reference (https://<ref>.supabase.co).');\nif (unset(cfg.archivoABorrar, 'YOUR_FILE_NAME')) problems.push('Config.archivoABorrar is not set: write the EXACT document name (as in the archivo column).');\nif (problems.length) throw new Error('Config is incomplete, nothing was executed:\\n- ' + problems.join('\\n- '));\nreturn $input.all();"
+      },
+      "id": "db0ceb23-de1d-7231-ded3-54203837d4ee",
+      "name": "Revisar Config",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        448,
+        368
+      ],
+      "notes": "Stops the run with a clear message if a YOUR_* / CHANGE_ME placeholder is still in Config.",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "url": "={{ ($('Config').first().json.supabaseUrl) + \"/rest/v1/trozos?select=archivo&archivo=eq.\" + (encodeURIComponent($('Config').first().json.archivoABorrar)) }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "d0a58c28-c654-5f90-bab7-250d79deade4",
+      "name": "Contar trozos",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        672,
+        368
+      ],
+      "alwaysOutputData": true,
+      "notesInFlow": true,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "YOUR_CREDENTIAL_ID",
+          "name": "YOUR_CREDENTIAL (httpHeaderAuth)"
+        }
+      },
+      "notes": "Select a Header Auth credential: header name `apikey`, value = your Supabase SERVICE ROLE (secret) key. Server-side use only; never expose it in a browser."
+    },
+    {
+      "parameters": {
+        "jsCode": "const cfg = $('Config').first().json;\nconst nombre = String(cfg.archivoABorrar || '').trim();\nif (!nombre || /^YOUR_FILE_NAME/.test(nombre)) throw new Error('Escribe en Config.archivoABorrar el nombre EXACTO del archivo (como sale en la  columna archivo).');\nconst filas = $input.all().map(i => i.json).filter(f => f && f.archivo);\nif (filas.length === 0) throw new Error('No hay trozos del archivo «' +\nnombre + '» en la base. Revisa el nombre (tildes, mayúsculas y la extensión). No borro nada.');\nif (filas.some(f => f.archivo !== nombre)) throw new Error('«Contar trozos» trajo trozos de otro archivo; revisa el filtro. No borro nada.');\nreturn [{ json: { archivo: nombre, trozosABorrar: filas.length } }];"
+      },
+      "id": "e4b2aa10-9946-5466-b5fe-41666b4f2870",
+      "name": "Revisar borrado",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        896,
+        368
+      ]
+    },
+    {
+      "parameters": {
+        "method": "DELETE",
+        "url": "={{ ($('Config').first().json.supabaseUrl) + \"/rest/v1/trozos?archivo=eq.\" + (encodeURIComponent($('Config').first().json.archivoABorrar)) }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Prefer",
+              "value": "return=minimal"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "f790f3cc-6508-57f8-b4f4-34337821ed9b",
+      "name": "Borrar trozos",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1104,
+        368
+      ],
+      "notesInFlow": true,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "YOUR_CREDENTIAL_ID",
+          "name": "YOUR_CREDENTIAL (httpHeaderAuth)"
+        }
+      },
+      "notes": "Select a Header Auth credential: header name `apikey`, value = your Supabase SERVICE ROLE (secret) key. Server-side use only; never expose it in a browser."
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d4a8ba59-3c41-5390-94bc-e8eb3d5dbc4e",
+              "name": "resumen",
+              "value": "={{ 'Borrados los trozos de '+$('Revisar borrado').first().json.archivo+' ('+$('Revisar borrado').first().json.trozosABorrar+')' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "e4c5d3ca-e7fa-51c1-b693-a8882cbe3e74",
+      "name": "Resumen",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1328,
+        368
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 5 · Delete a document\nSet supabaseUrl and archivoABorrar to the EXACT document name (as stored in the archivo column). Header Auth credential with the Supabase SERVICE ROLE key on `Contar trozos` and `Borrar trozos`.\n\nThe placeholder name never deletes anything, and an empty or non-existent name stops before deleting. The delete filter is always archivo=eq.<exact name>. Only the chunks in Supabase are removed: the Drive file is untouched, so loading that folder again with workflow 01 brings the document back.\n\nTest: delete a sample document and check that its chunks disappear while all others remain.",
+        "height": 440,
+        "width": 1400
+      },
+      "id": "799c560c-7aeb-58aa-ab32-d4676a798936",
+      "name": "LEER ANTES DE EJECUTAR",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -120
+      ]
+    }
+  ],
+  "connections": {
+    "Probar manualmente": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "Revisar Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Contar trozos": {
+      "main": [
+        [
+          {
+            "node": "Revisar borrado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Revisar borrado": {
+      "main": [
+        [
+          {
+            "node": "Borrar trozos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Borrar trozos": {
+      "main": [
+        [
+          {
+            "node": "Resumen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Revisar Config": {
+      "main": [
+        [
+          {
+            "node": "Contar trozos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

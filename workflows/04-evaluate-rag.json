@@ -1,0 +1,621 @@
+{
+  "name": "RAG · 04 Evaluate RAG and alert",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "0628d0ee-7b69-580e-aa8c-4c9d9b867b1b",
+      "name": "Probar manualmente",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        368
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "62eeacaf-f08d-5111-a049-0f34b839235f",
+              "name": "carpetaMadreId",
+              "value": "YOUR_DRIVE_FOLDER_ID",
+              "type": "string"
+            },
+            {
+              "id": "00adc417-3e56-509b-93c1-9300a8cf8c1d",
+              "name": "minutos",
+              "value": 0,
+              "type": "number"
+            },
+            {
+              "id": "1edf37e3-ba91-587f-b1bd-b051d32bca07",
+              "name": "soloTerminan",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "950ef6d4-ee47-5eb6-b0d5-39b0a2815d08",
+              "name": "supabaseUrl",
+              "value": "https://YOUR_SUPABASE_PROJECT.supabase.co",
+              "type": "string"
+            },
+            {
+              "id": "c70f8cc3-cc86-57f9-9a64-11a4b3f55aa5",
+              "name": "accesoUnico",
+              "value": "abierto",
+              "type": "string"
+            },
+            {
+              "id": "b055d018-592b-5a25-ad30-6885020f703a",
+              "name": "niveles",
+              "value": "interno",
+              "type": "string"
+            },
+            {
+              "id": "ad4681c7-88f7-5cfc-b278-03f55e5df9d8",
+              "name": "umbralTrampa",
+              "value": 0.7,
+              "type": "number"
+            },
+            {
+              "id": "8cc99630-e107-59e8-9c00-b11f7239702d",
+              "name": "umbralRespuesta",
+              "value": 0.5,
+              "type": "number"
+            },
+            {
+              "id": "e3135ec3-ef97-540e-9207-2445d3f16ac6",
+              "name": "modoCita",
+              "value": "marcar",
+              "type": "string"
+            },
+            {
+              "id": "66b968ff-a239-5306-a614-4d0cc71f980d",
+              "name": "aplicar",
+              "value": "no",
+              "type": "string"
+            },
+            {
+              "id": "f73e26fc-3f53-55ac-ada6-aed13d7145a0",
+              "name": "forzar",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "cf804d84-b709-5a2a-84bd-8be8fabf4e52",
+              "name": "personaEmail",
+              "value": "YOUR_EMAIL",
+              "type": "string"
+            },
+            {
+              "id": "5db9dcba-e92a-5eca-97aa-28740a1682b5",
+              "name": "personaClave",
+              "value": "CHANGE_ME",
+              "type": "string"
+            },
+            {
+              "id": "4fec239d-60a3-539f-bfb6-b7d854b699bd",
+              "name": "K",
+              "value": 3,
+              "type": "number"
+            },
+            {
+              "id": "fc579fa3-f34f-5759-8bc8-3b65279f37c4",
+              "name": "minimoAciertos",
+              "value": 80,
+              "type": "number"
+            },
+            {
+              "id": "fde96d4f-5249-59be-9cc2-51d197c125a1",
+              "name": "archivoABorrar",
+              "value": "YOUR_FILE_NAME.md",
+              "type": "string"
+            },
+            {
+              "id": "9bc140e3-2030-55af-a74b-db6192f940f3",
+              "name": "ollamaUrl",
+              "value": "http://127.0.0.1:11434",
+              "type": "string"
+            },
+            {
+              "id": "48a7ffe5-1af1-5b7b-bfbc-8d0b35545c18",
+              "name": "usarLogin",
+              "value": true,
+              "type": "boolean"
+            },
+            {
+              "id": "f76a5dca-63f1-50f3-ac4b-8031369420f4",
+              "name": "pregunta",
+              "value": "¿Cuántos días de vacaciones tengo?",
+              "type": "string"
+            },
+            {
+              "id": "5ad4d4ca-4a9d-5398-84c5-8e18184f2e55",
+              "name": "telegramChatId",
+              "value": "YOUR_TELEGRAM_CHAT_ID",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "a58b5460-d5b0-5d94-be61-facfff46450f",
+      "name": "Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        224,
+        368
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const cfg = $('Config').first().json;\nconst problems = [];\nconst unset = (v, ...ph) => { const s = String(v ?? '').trim(); return s === '' || ph.some(p => s.includes(p)); };\nif (unset(cfg.supabaseUrl, 'YOUR_SUPABASE_PROJECT') || !/^https:\\/\\//.test(String(cfg.supabaseUrl))) problems.push('Config.supabaseUrl is not set: replace YOUR_SUPABASE_PROJECT with your project reference (https://<ref>.supabase.co).');\nif (true) {\n  if (unset(cfg.personaEmail, 'YOUR_EMAIL')) problems.push('Config.personaEmail is not set: use the email of a TEST user created in Supabase Authentication (or set usarLogin=false for an anonymous visitor).');\n  if (unset(cfg.personaClave, 'CHANGE_ME')) problems.push('Config.personaClave is not set: write the password of that TEST user. Never reuse a real password or a trivial one.');\n}\nif (problems.length) throw new Error('Config is incomplete, nothing was executed:\\n- ' + problems.join('\\n- '));\nreturn $input.all();"
+      },
+      "id": "dec7fc6e-f367-984c-e9cd-67edccee3fbc",
+      "name": "Revisar Config",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        448,
+        368
+      ],
+      "notes": "Stops the run with a clear message if a YOUR_* / CHANGE_ME placeholder is still in Config.",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ ($('Config').first().json.supabaseUrl) + \"/auth/v1/token?grant_type=password\" }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({email: $('Config').first().json.personaEmail, password: $('Config').first().json.personaClave}) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "e382b6ff-e2ff-5cac-baa0-4e5976d19d4c",
+      "name": "Login",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        672,
+        368
+      ],
+      "notesInFlow": true,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "YOUR_CREDENTIAL_ID",
+          "name": "YOUR_CREDENTIAL (httpHeaderAuth)"
+        }
+      },
+      "notes": "Select a Header Auth credential: header name `apikey`, value = your Supabase anon/publishable key. Never use the service role key here: permissions depend on the caller's JWT."
+    },
+    {
+      "parameters": {
+        "url": "={{ ($('Config').first().json.supabaseUrl) + \"/rest/v1/preguntas_prueba?activa=eq.true&order=id\" }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "fd232bce-3aa2-56ae-bf7e-be52a2945822",
+      "name": "Preguntas de prueba",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        896,
+        368
+      ],
+      "alwaysOutputData": true,
+      "notesInFlow": true,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "YOUR_CREDENTIAL_ID",
+          "name": "YOUR_CREDENTIAL (httpHeaderAuth)"
+        }
+      },
+      "notes": "Select a Header Auth credential: header name `apikey`, value = your Supabase SERVICE ROLE (secret) key. Server-side use only; never expose it in a browser."
+    },
+    {
+      "parameters": {
+        "jsCode": "const FORMA = 'pruebas';    \nconst NO_VACIO = v => typeof v === 'string' && v.trim() !== '';\nconst REGLAS = {\n  archivo:    j => j.nada ? null : !NO_VACIO(j.name) ? 'falta «name» (el nombre del archivo)' : !NO_VACIO(j.id) ? 'falta «id» (el id de Drive)' : !\nNO_VACIO(j.mimeType) ? 'falta «mimeType»' : (!Array.isArray(j.acceso) ||\nj.acceso.length === 0) ? 'falta «acceso» (lista con el nivel; sale de la subcarpeta)' : null,\n  documento: j => !NO_VACIO(j.archivo) ? 'falta «archivo» (el nombre del documento)' : typeof j.data !== 'string' ? 'falta «data» (el texto del documento)' : j.data.trim() === '' ? 'el texto de «data» está vacío' : null,\n  trozo:      j => !NO_VACIO(j.archivo) ? 'falta «archivo»' : typeof\nj.seccion !== 'string' ? 'falta «seccion» (puede ser texto vacío, pero tiene que existir)' : !NO_VACIO(j.texto) ? 'falta «texto» o está vacío' : (!\nArray.isArray(j.acceso) || j.acceso.length === 0 || !\nj.acceso.every(NO_VACIO)) ? 'falta «acceso» (lista con al menos un nivel, por ejemplo [\"abierto\"])' : null,\n  vector:     j => !(Array.isArray(j.embeddings) &&\nArray.isArray(j.embeddings[0]) && j.embeddings[0].length > 0 &&\nj.embeddings[0].every(x => typeof x === 'number' && isFinite(x))) ? 'falta «embeddings[0]» con números (la respuesta de Ollama /api/embed)' : null,\n  filas:      j => !Array.isArray(j.filas) || j.filas.length === 0 ? 'falta  «filas» (lista con al menos una fila)' : !Array.isArray(j.archivos) ? 'falta «archivos»' : !NO_VACIO(j.filtro) ? 'falta «filtro»' : j.filas.some(f => !\nNO_VACIO(f.archivo) || !NO_VACIO(f.texto) || !Array.isArray(f.acceso) ||\nf.acceso.length === 0 || !NO_VACIO(f.embedding) || f.embedding[0] !== '[') ?\n'alguna fila no trae archivo, texto, acceso o embedding con forma «[0.1,0.2,…]»' : null,\n  pruebas:   j => !NO_VACIO(j.pregunta) ? 'falta «pregunta» (texto)' : typeof\nj.dato_esperado !== 'string' ? 'falta «dato_esperado» (puede ser texto vacío)' : !NO_VACIO(j.nivel) ? 'falta «nivel»' : typeof j.es_trampa !==\n'boolean' ? 'falta «es_trampa» (true o false)' : null,\n  pregunta: j => !NO_VACIO(j.pregunta) ? 'falta «pregunta» (texto)' : null,\n  respuesta: j => !NO_VACIO(j.respuesta) ? 'falta «respuesta» (texto)' :\nnull,\n};\nif (!REGLAS[FORMA]) throw new Error('Guardia: la FORMA «' + FORMA + '» no existe. Usa: ' + Object.keys(REGLAS).join(' | '));\nconst entrada = $input.all();\nif (entrada.length === 0) throw new Error('Guardia (' + FORMA + '): no llegó ningún item desde «' + $prevNode.name + '».');\nif (entrada.length === 1 && Object.keys(entrada[0].json || {}).length === 0)\nthrow new Error('Guardia (' + FORMA + '): «' + $prevNode.name + '» no devolvió ninguna fila (la consulta salió vacía). Revisa que la tabla tenga datos y que el filtro sea el correcto.');\nentrada.forEach((it, n) => {\n  const problema = REGLAS[FORMA](it.json || {});\n  if (problema) throw new Error('Guardia (' + FORMA + '): el item ' + (n + 1)\n+ ' que llega desde «' + $prevNode.name + '» no sirve: ' + problema + '.');\n});\nreturn entrada;"
+      },
+      "id": "ce2ddf1e-1e6a-5b87-b546-a209bc25e0a2",
+      "name": "Guardia · pruebas",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1104,
+        368
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ ($('Config').first().json.ollamaUrl) + \"/api/embed\" }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({model:'embeddinggemma',input:$json.pregunta}) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "022cd4b6-7ffe-56a4-a928-8f7b3e3976ce",
+      "name": "Vector",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1328,
+        368
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ ($('Config').first().json.supabaseUrl) + \"/rest/v1/rpc/buscar_trozos\" }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "={{ 'Bearer ' + $('Login').first().json.access_token }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({consulta:JSON.stringify($json.embeddings[0]),cuantos:Number($('Config').first().json.K),filtro_documento:'',filtro_seccion:''}) }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "text"
+            }
+          },
+          "timeout": 120000
+        }
+      },
+      "id": "779db4a7-4ed9-5a9c-96bc-b0a82cefcca5",
+      "name": "Buscar",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1552,
+        368
+      ],
+      "alwaysOutputData": true,
+      "notesInFlow": true,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "YOUR_CREDENTIAL_ID",
+          "name": "YOUR_CREDENTIAL (httpHeaderAuth)"
+        }
+      },
+      "notes": "Select a Header Auth credential: header name `apikey`, value = your Supabase anon/publishable key. Never use the service role key here: permissions depend on the caller's JWT."
+    },
+    {
+      "parameters": {
+        "jsCode": "const cfg = $('Config').first().json;\nconst preguntas = $('Preguntas de prueba').all().map(i => i.json);\nconst entradas = $input.all();\nconst norm = s => String(s ?? '').normalize('NFD').replace(/[\\u0300-\\u036f]/g,\n'').toLowerCase();\nconst niveles = ['abierto', ...String(cfg.niveles).split(',').map(s =>\ns.trim()).filter(Boolean)];\nconst leer = it => {\n  const d = it?.json?.data ?? it?.json;\n  if (Array.isArray(d)) return d;\n  try { const r = JSON.parse(d); return Array.isArray(r) ? r : []; } catch\n(e) { return []; }\n};\nif (entradas.length !== preguntas.length) throw new Error('Buscar devolvió '\n+ entradas.length + ' items y hay ' + preguntas.length + ' preguntas: revisa que «Buscar» tenga Response Format = Text.');\nconst redondo = x => Math.round(x * 1000) / 1000;\nconst detalle = preguntas.map((q, n) => {\n  const filas = leer(entradas[n]);\n  const esperado = norm(q.dato_esperado);\n  const relevantes = esperado === '' ? [] : filas.map((f, i) =>\nnorm(f.texto).includes(esperado) ? i + 1 : 0).filter(Boolean);\n  const aparece = relevantes.length > 0;\n  const mejor = filas.length ? Math.max(...filas.map(f =>\nNumber(f.parecido))) : 0;\n  const puede = niveles.includes(q.nivel);\n  let tipo, veredicto;\n  if (q.es_trampa) { tipo = 'trampa'; veredicto = mejor <\nNumber(cfg.umbralTrampa) ? 'OK' : 'FALLA'; }\n  else if (puede) { tipo = 'normal'; veredicto = aparece ? 'OK' : 'FALLA'; }\n  else { tipo = 'no debe verlo'; veredicto = aparece ? 'FUGA' : 'OK'; }\n  return { id: q.id, pregunta: q.pregunta, tipo, veredicto, mejor_parecido:\nredondo(mejor), trozos: filas.length,\n\n     recall_contexto: aparece ? 1 : 0, precision_contexto: filas.length ?\nredondo(relevantes.length / filas.length) : 0, primer_relevante: aparece ?\nrelevantes[0] : 0 };\n});\nconst total = detalle.length;\nconst aciertos = detalle.filter(d => d.veredicto === 'OK').length;\nconst trampas = detalle.filter(d => d.tipo === 'trampa');\nconst normales = detalle.filter(d => d.tipo === 'normal');\nconst media = a => a.length ? redondo(a.reduce((x, y) => x + y, 0) /\na.length) : null;\nreturn [{ json: {\n  persona: cfg.personaEmail, total, aciertos,\n  porcentaje: total ? Math.round(1000 * aciertos / total) / 10 : 0,\n  fugas: detalle.filter(d => d.veredicto === 'FUGA').length,\n  trampas_total: trampas.length, trampas_ok: trampas.filter(d => d.veredicto\n=== 'OK').length,\n  recall_contexto: media(normales.map(d => d.recall_contexto)),\n  precision_contexto: media(normales.map(d => d.precision_contexto)),\n  mrr: media(normales.map(d => d.primer_relevante ? 1 / d.primer_relevante :\n0)),\n  detalle\n} }];"
+      },
+      "id": "22d51621-7325-592d-b4f4-36880edf5941",
+      "name": "Medir",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1776,
+        368
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ ($('Config').first().json.supabaseUrl) + \"/rest/v1/evaluaciones\" }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Prefer",
+              "value": "return=minimal"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify((({persona,total,aciertos,porcentaje,fugas,trampas_total,trampas_ok,detalle})=>({persona,total,aciertos,porcentaje,fugas,trampas_total,trampas_ok,detalle}))($('Medir').first().json)) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "a4bf4aeb-ae73-59c9-9c5d-94d7b53fe1cc",
+      "name": "Guardar evaluación",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1984,
+        368
+      ],
+      "notesInFlow": true,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "YOUR_CREDENTIAL_ID",
+          "name": "YOUR_CREDENTIAL (httpHeaderAuth)"
+        }
+      },
+      "notes": "Select a Header Auth credential: header name `apikey`, value = your Supabase SERVICE ROLE (secret) key. Server-side use only; never expose it in a browser."
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c042da3a-f57f-576d-97c0-da923e46575f",
+              "leftValue": "={{ $('Medir').first().json.fugas > 0 || $('Medir').first().json.porcentaje < Number($('Config').first().json.minimoAciertos) }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "7c3f857c-d939-58f8-b3b4-9bb14cdeff50",
+      "name": "¿Hay que avisar?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2208,
+        368
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "6fee8ae2-c0c7-5aa5-bc1b-015064419243",
+              "name": "mensaje",
+              "value": "={{ ($('Medir').first().json.fugas > 0 ? 'FUGA: '+$('Medir').first().json.fugas : 'Tu RAG bajó')+' · Aciertos: '+$('Medir').first().json.aciertos+'/'+$('Medir').first().json.total+' ('+$('Medir').first().json.porcentaje+'%) · Recall: '+$('Medir').first().json.recall_contexto+' · Precisión: '+$('Medir').first().json.precision_contexto+' · MRR: '+$('Medir').first().json.mrr }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "b6a53f51-38a9-5751-a6ac-4468b9fe5cdf",
+      "name": "AVISO · algo empeoró",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2432,
+        224
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e97698a9-91e8-5a24-9809-ee12186cce0f",
+              "name": "mensaje",
+              "value": "={{ 'OK: '+$('Medir').first().json.porcentaje+'% de aciertos, '+$('Medir').first().json.fugas+' fugas.' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "6e5ad4a3-6cf3-558a-afae-39f7e96d2ae0",
+      "name": "Todo bien",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2432,
+        512
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Config').first().json.telegramChatId }}",
+        "text": "={{ $json.mensaje }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "f2806b13-08cb-5e7f-a102-d3c46f55ad5c",
+      "name": "Telegram",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2656,
+        224
+      ],
+      "notesInFlow": true,
+      "credentials": {
+        "telegramApi": {
+          "id": "YOUR_CREDENTIAL_ID",
+          "name": "YOUR_CREDENTIAL (telegramApi)"
+        }
+      },
+      "disabled": true,
+      "notes": "Optional: select your Telegram credential, set telegramChatId, then enable this node."
+    },
+    {
+      "parameters": {
+        "content": "## 4 · Evaluate and alert\n`Medir` computes a verdict per question (OK / FALLA / FUGA = permission leak), context recall, context precision and MRR, and stores the run in the evaluaciones table.\n\nConfig: personaEmail / personaClave of a test user, niveles = the restricted levels that user holds in perfiles (for example interno), supabaseUrl, ollamaUrl.\nCredentials: ANON key on `Login` and `Buscar`; SERVICE ROLE key on `Preguntas de prueba` and `Guardar evaluación`.\nDatabase: sql/01 to sql/04 and some rows in preguntas_prueba (examples in sql/04-eval-tables.sql). With a correct setup the expected number of leaks is 0.\n\nScope: it evaluates vector retrieval only (buscar_trozos). Workflow 02 uses the hybrid search (buscar_trozos_mixta), whose ranking is not certified here, and the generated answer text is not graded.\n\nTelegram is disabled by default: the alert is visible in `AVISO · algo empeoró`. To send it, set telegramChatId, select your Telegram credential and enable the node. To run it periodically, replace the manual trigger with a Schedule trigger once the test works.",
+        "height": 440,
+        "width": 1400
+      },
+      "id": "711ee667-7131-5d75-ab13-8abfc9ed61e3",
+      "name": "LEER ANTES DE EJECUTAR",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -120
+      ]
+    }
+  ],
+  "connections": {
+    "Probar manualmente": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "Revisar Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Login": {
+      "main": [
+        [
+          {
+            "node": "Preguntas de prueba",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preguntas de prueba": {
+      "main": [
+        [
+          {
+            "node": "Guardia · pruebas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Guardia · pruebas": {
+      "main": [
+        [
+          {
+            "node": "Vector",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Vector": {
+      "main": [
+        [
+          {
+            "node": "Buscar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar": {
+      "main": [
+        [
+          {
+            "node": "Medir",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Medir": {
+      "main": [
+        [
+          {
+            "node": "Guardar evaluación",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Guardar evaluación": {
+      "main": [
+        [
+          {
+            "node": "¿Hay que avisar?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Hay que avisar?": {
+      "main": [
+        [
+          {
+            "node": "AVISO · algo empeoró",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Todo bien",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AVISO · algo empeoró": {
+      "main": [
+        [
+          {
+            "node": "Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Revisar Config": {
+      "main": [
+        [
+          {
+            "node": "Login",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

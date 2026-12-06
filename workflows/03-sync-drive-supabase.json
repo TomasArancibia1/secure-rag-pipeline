@@ -1,0 +1,602 @@
+{
+  "name": "RAG · 03 Sync Drive and Supabase",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "86936880-a631-5490-aa82-de5333ec258e",
+      "name": "Probar manualmente",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        368
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "9ee69592-8b44-5708-ba38-5a0f03d97074",
+              "name": "carpetaMadreId",
+              "value": "YOUR_DRIVE_FOLDER_ID",
+              "type": "string"
+            },
+            {
+              "id": "2507c368-ce62-5f4d-8ade-a88cfd869dde",
+              "name": "minutos",
+              "value": 0,
+              "type": "number"
+            },
+            {
+              "id": "15d508b2-4ca0-5aa8-9cc4-697afe51daea",
+              "name": "soloTerminan",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "044d14c3-836b-577e-9109-921b0bf6abdb",
+              "name": "supabaseUrl",
+              "value": "https://YOUR_SUPABASE_PROJECT.supabase.co",
+              "type": "string"
+            },
+            {
+              "id": "6fe1b474-d2d6-5603-9552-d3f2a3962d89",
+              "name": "accesoUnico",
+              "value": "abierto",
+              "type": "string"
+            },
+            {
+              "id": "e6534941-a61b-5c8f-92cb-47e77913f6eb",
+              "name": "niveles",
+              "value": "interno",
+              "type": "string"
+            },
+            {
+              "id": "e4ca9eb8-ca5c-5a01-bdcb-5d87c6cfbdba",
+              "name": "umbralTrampa",
+              "value": 0.7,
+              "type": "number"
+            },
+            {
+              "id": "347bc6e7-951a-5e5f-8980-d0c9febf4588",
+              "name": "umbralRespuesta",
+              "value": 0.5,
+              "type": "number"
+            },
+            {
+              "id": "9e651e08-7ced-509b-af0a-d6cf0c7771eb",
+              "name": "modoCita",
+              "value": "marcar",
+              "type": "string"
+            },
+            {
+              "id": "992cfcef-6af9-5b76-88b7-c2bdfd9da568",
+              "name": "aplicar",
+              "value": "no",
+              "type": "string"
+            },
+            {
+              "id": "c9a1ba8c-fa51-5246-9ed6-606e9c46a3f9",
+              "name": "forzar",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "978bd612-dbb0-575a-a3c6-c4b6cac829c8",
+              "name": "personaEmail",
+              "value": "YOUR_EMAIL",
+              "type": "string"
+            },
+            {
+              "id": "fda6d75b-3560-5301-bce9-2c0d6ac7d744",
+              "name": "personaClave",
+              "value": "CHANGE_ME",
+              "type": "string"
+            },
+            {
+              "id": "b424223a-4f7f-5543-b19b-497e9d56b513",
+              "name": "K",
+              "value": 3,
+              "type": "number"
+            },
+            {
+              "id": "3b23e858-4746-50e5-a5ed-4293f0f12531",
+              "name": "minimoAciertos",
+              "value": 80,
+              "type": "number"
+            },
+            {
+              "id": "5cec7af9-d468-5d0b-8322-7e36dd269dab",
+              "name": "archivoABorrar",
+              "value": "YOUR_FILE_NAME.md",
+              "type": "string"
+            },
+            {
+              "id": "f4ca7ded-3008-57c7-8d59-35c59fd4eed9",
+              "name": "ollamaUrl",
+              "value": "http://127.0.0.1:11434",
+              "type": "string"
+            },
+            {
+              "id": "a27d141f-7723-5766-b23b-e78e0e5d374a",
+              "name": "usarLogin",
+              "value": true,
+              "type": "boolean"
+            },
+            {
+              "id": "515e9ae3-d0c0-56b8-800b-100925c51b22",
+              "name": "pregunta",
+              "value": "¿Cuántos días de vacaciones tengo?",
+              "type": "string"
+            },
+            {
+              "id": "c719fc6a-2489-596f-b197-7cb0466c6cd9",
+              "name": "telegramChatId",
+              "value": "YOUR_TELEGRAM_CHAT_ID",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "870dd732-d5b7-5623-aeb8-c56e1beb2030",
+      "name": "Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        224,
+        368
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const cfg = $('Config').first().json;\nconst problems = [];\nconst unset = (v, ...ph) => { const s = String(v ?? '').trim(); return s === '' || ph.some(p => s.includes(p)); };\nif (unset(cfg.supabaseUrl, 'YOUR_SUPABASE_PROJECT') || !/^https:\\/\\//.test(String(cfg.supabaseUrl))) problems.push('Config.supabaseUrl is not set: replace YOUR_SUPABASE_PROJECT with your project reference (https://<ref>.supabase.co).');\nif (unset(cfg.carpetaMadreId, 'YOUR_DRIVE_FOLDER_ID')) problems.push('Config.carpetaMadreId is not set: replace YOUR_DRIVE_FOLDER_ID with the ID of your parent Drive folder.');\nif (problems.length) throw new Error('Config is incomplete, nothing was executed:\\n- ' + problems.join('\\n- '));\nreturn $input.all();"
+      },
+      "id": "d1b97765-343e-2f8f-73dd-c9f3a1408008",
+      "name": "Revisar Config",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        448,
+        368
+      ],
+      "notes": "Stops the run with a clear message if a YOUR_* / CHANGE_ME placeholder is still in Config.",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "resource": "fileFolder",
+        "searchMethod": "query",
+        "queryString": "={{ \"'\" + $('Config').first().json.carpetaMadreId + \"' in parents and trashed = false and mimeType = 'application/vnd.google-apps.folder'\" }}",
+        "returnAll": true,
+        "filter": {},
+        "options": {
+          "fields": [
+            "*"
+          ]
+        }
+      },
+      "id": "038f3596-88c0-5645-a6b7-e22729db18d0",
+      "name": "Subcarpetas",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        672,
+        368
+      ],
+      "alwaysOutputData": true,
+      "notesInFlow": true,
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "YOUR_CREDENTIAL_ID",
+          "name": "YOUR_CREDENTIAL (googleDriveOAuth2Api)"
+        }
+      },
+      "notes": "Select your Google Drive OAuth2 credential. Fields = * so that parents and modifiedTime are returned."
+    },
+    {
+      "parameters": {
+        "jsCode": "const cfg = $('Config').first().json;\nconst nivelDe = nombre => String(nombre).normalize('NFD').replace(/[\\u0300-\\u036f]/g,\n'').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');\nconst carpetas = $input.all().map(i => i.json).filter(c => c.id &&\nc.name).map(c => ({ id: c.id, name: c.name, nivel: nivelDe(c.name) }));\nif (carpetas.length === 0) throw new Error('La carpeta madre no tiene subcarpetas (o el ID/credencial de Drive está mal). No cambio nada: crea una subcarpeta por nivel de acceso.');\nconst sinNombre = carpetas.filter(c => !c.nivel);\nif (sinNombre.length) throw new Error('Hay subcarpetas cuyo nombre no deja un nivel válido: ' + sinNombre.map(c => c.id).join(', '));\nconst padres = [cfg.carpetaMadreId, ...carpetas.map(c => c.id)].map(id => \"'\"\n+ id + \"' in parents\").join(' or ');\nconst desde = Number(cfg.minutos) > 0 ? \" and modifiedTime > '\" + new\n\nDate(Date.now() - Number(cfg.minutos) * 60000).toISOString() + \"'\" : '';\nconst query = '(' + padres + \") and trashed = false and mimeType != 'application/vnd.google-apps.folder'\" + desde;\nreturn [{ json: { madreId: cfg.carpetaMadreId, carpetas, query } }];"
+      },
+      "id": "ae72e2ee-4afb-525e-be47-231d283e8f0b",
+      "name": "Armar consulta",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        896,
+        368
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "fileFolder",
+        "searchMethod": "query",
+        "queryString": "={{ $json.query }}",
+        "returnAll": true,
+        "filter": {},
+        "options": {
+          "fields": [
+            "*"
+          ]
+        }
+      },
+      "id": "60e9d2b6-59e8-5328-8ebf-b1d2e77b8cb7",
+      "name": "Archivos",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        1104,
+        368
+      ],
+      "alwaysOutputData": true,
+      "notesInFlow": true,
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "YOUR_CREDENTIAL_ID",
+          "name": "YOUR_CREDENTIAL (googleDriveOAuth2Api)"
+        }
+      },
+      "notes": "Select your Google Drive OAuth2 credential. Fields = * so that parents and modifiedTime are returned."
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ ($('Config').first().json.supabaseUrl) + \"/rest/v1/rpc/archivos_en_base_con_acceso\" }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({}) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "6221877f-0ee7-5a71-af25-41dc2e489f13",
+      "name": "Archivos en la base",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1328,
+        368
+      ],
+      "alwaysOutputData": true,
+      "notesInFlow": true,
+      "executeOnce": true,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "YOUR_CREDENTIAL_ID",
+          "name": "YOUR_CREDENTIAL (httpHeaderAuth)"
+        }
+      },
+      "notes": "Select a Header Auth credential: header name `apikey`, value = your Supabase SERVICE ROLE (secret) key. Server-side use only; never expose it in a browser."
+    },
+    {
+      "parameters": {
+        "jsCode": "const cfg = $('Config').first().json;\nconst info = $('Armar consulta').first().json;\nconst porId = Object.fromEntries(info.carpetas.map(c => [c.id, c]));\nconst drive = $('Archivos').all().map(i => i.json).filter(f => f.name);\nif (drive.length && !drive.some(f => Array.isArray(f.parents))) throw new\nError('Drive no entregó «parents». En el nodo «Archivos» abre Options, agrega Fields y marca «parents».');\nconst base = $input.all().map(i => i.json).filter(b => b.archivo);\n\nconst solo = String(cfg.soloTerminan || '').split(',').map(s =>\ns.trim()).filter(Boolean);\nconst enAlcance = n => solo.length === 0 || solo.some(s =>\nString(n).endsWith(s));\n\nconst cuenta = {};\ndrive.forEach(f => { cuenta[f.name] = (cuenta[f.name] || 0) + 1; });\nconst duplicados = Object.keys(cuenta).filter(n => cuenta[n] > 1);\n\nconst sinNivel = drive.filter(f => (f.parents || []).includes(info.madreId)\n&& enAlcance(f.name)).map(f => f.name);\n\nconst dMap = new Map();\ndrive.forEach(f => {\n  const c = (f.parents || []).map(p => porId[p]).find(Boolean);\n  if (c && enAlcance(f.name) && cuenta[f.name] === 1) dMap.set(f.name,\nc.nivel);\n});\nconst baseAlc = base.filter(b => enAlcance(b.archivo));\nif (dMap.size === 0 && baseAlc.length > 0) throw new Error('Drive devolvió 0 archivos dentro de las subcarpetas y la base tiene ' + baseAlc.length + ' documentos. No cambio nada: revisa el ID de la carpeta madre y la credencial.');\nconst todosLosNombres = new Set(drive.map(f => f.name));\nconst bMap = new Map(baseAlc.map(b => [b.archivo, b]));\nconst nuevos = [...dMap.keys()].filter(n => !bMap.has(n));\n\nconst cambioNivel = [];\ndMap.forEach((nivel, n) => {\n  const b = bMap.get(n); if (!b) return;\n  const actual = [...new Set(b.acceso || [])].sort().join('+');\n  if (Number(b.variantes) > 1 || actual !== nivel)\ncambioNivel.push({ archivo: n, de: actual || '(sin nivel)', a: nivel, abre:\nnivel === 'abierto' && actual !== 'abierto' });\n});\nconst huerfanos = baseAlc.filter(b => !todosLosNombres.has(b.archivo));\nconst tope = Math.max(3, baseAlc.length / 2);\nconst bloqueado = (huerfanos.length > tope || cambioNivel.length > tope) &&\ncfg.forzar !== 'si';\nconst lista = huerfanos.map(h => h.archivo);\nreturn [{ json: {\n  enDrive: dMap.size, enBase: baseAlc.length,\n  nuevos, cambioNivel, huerfanos: lista,\n  trozosHuerfanos: huerfanos.reduce((a, h) => a + Number(h.trozos), 0),\n  sinNivel, duplicados,\n  abren: cambioNivel.filter(c => c.abre).map(c => c.archivo),\n  hayCambios: cambioNivel.length > 0 || lista.length > 0,\n  bloqueado,\n  filtro: 'in.(' + lista.map(a => '\"' + a.replace(/\\\\/g, '\\\\\\\\').replace(/\"/g, '\\\\\"') + '\"').join(',')\n+ ')'\n} }];"
+      },
+      "id": "6d8ee0b4-0d38-5bec-bded-c5fd9361c1bc",
+      "name": "Comparar",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1552,
+        368
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const cfg = $('Config').first().json;\nconst r = $input.first().json;\nconst out = [];\nif (r.huerfanos.length && !/^in\\.\\(\"[\\s\\S]+\"\\)$/.test(String(r.filtro))) throw new Error('Armar acciones: filtro de borrado vacío o inválido. No borro nada.');\nif (cfg.aplicar === 'si' && !r.bloqueado) {\n   r.cambioNivel.forEach(c => out.push({ json: { tipo: 'nivel', archivo:\nc.archivo, acceso: [c.a] } }));\n   if (r.huerfanos.length) out.push({ json: { tipo: 'borrar', filtro:\nr.filtro } });\n}\nout.push({ json: { tipo: 'fin' } });\nreturn out;"
+      },
+      "id": "16035d2a-f25e-545e-9c30-815d1dff08e8",
+      "name": "Armar acciones",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1776,
+        368
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "1d936922-f99b-563b-83f0-de0781cb39fb",
+                    "leftValue": "={{ $json.tipo }}",
+                    "rightValue": "nivel",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "nivel"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "cd2c832b-9681-5f62-b37b-9ba662ecfb38",
+                    "leftValue": "={{ $json.tipo }}",
+                    "rightValue": "borrar",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "borrar"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra",
+          "renameFallbackOutput": "fin"
+        }
+      },
+      "id": "0c23dda0-8eba-5826-bb7f-28816d58703f",
+      "name": "¿Qué acción?",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        1984,
+        368
+      ]
+    },
+    {
+      "parameters": {
+        "method": "PATCH",
+        "url": "={{ ($('Config').first().json.supabaseUrl) + \"/rest/v1/trozos?archivo=eq.\" + (encodeURIComponent($json.archivo)) }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Prefer",
+              "value": "return=minimal"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({acceso:$json.acceso}) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "06b84627-e56d-5ed0-93b2-ff75de742caf",
+      "name": "Cambiar nivel",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2208,
+        192
+      ],
+      "notesInFlow": true,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "YOUR_CREDENTIAL_ID",
+          "name": "YOUR_CREDENTIAL (httpHeaderAuth)"
+        }
+      },
+      "notes": "Select a Header Auth credential: header name `apikey`, value = your Supabase SERVICE ROLE (secret) key. Server-side use only; never expose it in a browser."
+    },
+    {
+      "parameters": {
+        "method": "DELETE",
+        "url": "={{ ($('Config').first().json.supabaseUrl) + \"/rest/v1/trozos?archivo=\" + (encodeURIComponent($json.filtro)) }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Prefer",
+              "value": "return=minimal"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "7bcbd5a8-e6d2-532a-88ec-a95383c5daec",
+      "name": "Borrar huérfanos",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2208,
+        368
+      ],
+      "notesInFlow": true,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "YOUR_CREDENTIAL_ID",
+          "name": "YOUR_CREDENTIAL (httpHeaderAuth)"
+        }
+      },
+      "notes": "Select a Header Auth credential: header name `apikey`, value = your Supabase SERVICE ROLE (secret) key. Server-side use only; never expose it in a browser."
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{json:$('Comparar').first().json}];"
+      },
+      "id": "71d9df22-97f9-5fad-b313-022c81339370",
+      "name": "Informe de comparación",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2208,
+        544
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 3 · Sync Drive and Supabase\nConfig: carpetaMadreId and supabaseUrl. Credentials: Google Drive and a Header Auth credential with the Supabase SERVICE ROLE key. Requires the RPC archivos_en_base_con_acceso (sql/02-search-functions.sql).\n\nStart with aplicar=no: `Informe de comparación` lists level changes, orphans (chunks whose file is no longer in Drive), duplicates and new files. aplicar=si applies level changes and deletes orphans. New files are loaded with workflow 01.\n\nALL files are inventoried, with no date limit. Do not replace that query with a \"recent files\" search: existing files would be reported as orphans. Safety brakes: an empty Drive result stops the run, and so does a mass change (more than max(3, half of the documents)) unless forzar=si. Keep forzar empty.\n\n`Informe de comparación` shows the plan, not proof that the HTTP branches finished: also check `Cambiar nivel` and `Borrar huérfanos`.",
+        "height": 440,
+        "width": 1400
+      },
+      "id": "a466c8aa-66ad-56d9-b630-ab4bc329bbab",
+      "name": "LEER ANTES DE EJECUTAR",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -120
+      ]
+    }
+  ],
+  "connections": {
+    "Probar manualmente": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "Revisar Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Subcarpetas": {
+      "main": [
+        [
+          {
+            "node": "Armar consulta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Armar consulta": {
+      "main": [
+        [
+          {
+            "node": "Archivos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Archivos": {
+      "main": [
+        [
+          {
+            "node": "Archivos en la base",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Archivos en la base": {
+      "main": [
+        [
+          {
+            "node": "Comparar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Comparar": {
+      "main": [
+        [
+          {
+            "node": "Armar acciones",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Armar acciones": {
+      "main": [
+        [
+          {
+            "node": "¿Qué acción?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Qué acción?": {
+      "main": [
+        [
+          {
+            "node": "Cambiar nivel",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Borrar huérfanos",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Informe de comparación",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Revisar Config": {
+      "main": [
+        [
+          {
+            "node": "Subcarpetas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
