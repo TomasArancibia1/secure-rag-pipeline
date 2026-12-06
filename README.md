@@ -78,7 +78,7 @@ Node names and runtime messages inside the workflows are in Spanish; the sticky 
 - **Data at rest.** Chunk text and embeddings are stored in clear in Supabase. If you use a hosted LLM instead of local Ollama, retrieved text leaves your machine.
 - **No rate limiting, audit log or abuse detection.** Questions are capped at 500 characters, nothing more.
 - **Test login is for manual runs only.** Workflow 02 refuses any trigger other than the manual one unless the request carries the requester's own Supabase JWT (`Authorization: Bearer <jwt>`); the shared test user is never used for webhooks or chats. The test password is a Config value (not an n8n credential): use a throwaway low-privilege user and do not save or export the workflow with it.
-- **Workflow 03 matches by file name, not Drive ID.** If an internal file is replaced or renamed, old text could be reclassified as public. Widening access is therefore off by default (`permitirAmpliarAcceso=no`; held changes are listed in `retenidos`). Using Drive file IDs would remove the risk and is not implemented.
+- **Workflow 03 matches by file name, not Drive ID.** If a different file takes over a name, old text could be reclassified to that file's level. Widening access (a level the document did not have, including `abierto`) is therefore off by default (`permitirAmpliarAcceso=no`; held changes are listed in `retenidos`), and a file that loses its level folder has its chunks deleted. Using Drive file IDs would remove the residual risk (a same-name replacement with a narrower or equal level) and is not implemented.
 - Embeddings of public chunks are readable by anyone with the anon key (the rows are public by definition).
 
 ## Limitations
