@@ -78,13 +78,13 @@ Node names and runtime messages inside the workflows are in Spanish; the sticky 
 - **Data at rest.** Chunk text and embeddings are stored in clear in Supabase. If you use a hosted LLM instead of local Ollama, retrieved text leaves your machine.
 - **No rate limiting, audit log or abuse detection.** Questions are capped at 500 characters, nothing more.
 - **Test login is for manual runs only.** Workflow 02 refuses any trigger other than the manual one unless the request carries the requester's own Supabase JWT (`Authorization: Bearer <jwt>`); the shared test user is never used for webhooks or chats. The test password is a Config value (not an n8n credential): use a throwaway low-privilege user and do not save or export the workflow with it.
-- **Workflow 03 matches by file name, not Drive ID.** If a different file takes over a name, old text could be reclassified to that file's level. Widening access (a level the document did not have, including `abierto`) is therefore off by default (`permitirAmpliarAcceso=no`; held changes are listed in `retenidos`), and a file that loses its level folder has its chunks deleted. Using Drive file IDs would remove the residual risk (a same-name replacement with a narrower or equal level) and is not implemented.
+- **Workflow 03 matches by file name, not Drive ID.** If a different file takes over a name, its old text could inherit the new file's level. A level change is applied in place only when it narrows access (a public document moving to a restricted level) or when `permitirAmpliarAcceso=si`; any other change deletes that document's chunks (listed in `retenidos`) and it must be re-loaded with workflow 01. A file with no level folder, or gone from Drive, is deleted from the index too. Using Drive file IDs would remove the residual same-name risk and is not implemented.
 - Embeddings of public chunks are readable by anyone with the anon key (the rows are public by definition).
 
 ## Limitations
 
 - Supported inputs: Google Docs, PDFs with a text layer, `.md`, `.txt`. No OCR, no Sheets.
-- Re-loading a document is delete-then-insert and not atomic: if the run fails in between, the document is missing until you run workflow 01 again.
+- Re-loading a document is delete-then-insert and not atomic: if the run fails in between, the document is missing until you run workflow 01 again. The insert is not retried automatically, because a retry after a lost response could store the same chunks twice.
 - Chunking is simple (about 800 characters, split by markdown headings).
 - File names must be unique across subfolders (workflow 01 stops on duplicates).
 - Approximate (HNSW) search with a permission filter can return fewer than `K` results for users with little visible content.

@@ -30,7 +30,13 @@ jobs:
           PY
       - name: No obvious secrets or private data
         run: |
-          # -l prints file names only, so a leaked value never reaches the public log
-          if grep -rlIE '(ghp_[A-Za-z0-9]{20,}|github_pat_|sk-ant-|sk-[A-Za-z0-9]{32,}|gsk_[A-Za-z0-9]{20,}|AIza[0-9A-Za-z_-]{30,}|AKIA[0-9A-Z]{16}|sb_secret_[A-Za-z0-9_-]{20,}|sbp_[a-f0-9]{30,}|eyJ[A-Za-z0-9_-]{30,}\.[A-Za-z0-9_-]{10,}|-----BEGIN [A-Z ]*PRIVATE KEY)' . --exclude-dir=.git --exclude=ci.yml; then
-            echo "Possible secret in the files listed above (values hidden on purpose)"; exit 1
+          # File names only (-l), so a leaked value never reaches the public log.
+          rc=0
+          hits=$(grep -rlIE '(ghp_[A-Za-z0-9]{20,}|github_pat_|sk-ant-|sk-[A-Za-z0-9]{32,}|gsk_[A-Za-z0-9]{20,}|AIza[0-9A-Za-z_-]{30,}|AKIA[0-9A-Z]{16}|sb_secret_[A-Za-z0-9_-]{20,}|sbp_[a-f0-9]{30,}|eyJ[A-Za-z0-9_-]{30,}\.[A-Za-z0-9_-]{10,}|-----BEGIN [A-Z ]*PRIVATE KEY)' . --exclude-dir=.git) || rc=$?
+          if [ "$rc" -gt 1 ]; then echo "Secret scan failed to run (grep exit $rc)"; exit 2; fi
+          # this workflow file contains the patterns themselves
+          hits=$(printf '%s\n' "$hits" | grep -v '^./.github/workflows/ci.yml$' || true)
+          if [ -n "$hits" ]; then
+            echo "Possible secret in these files (values hidden on purpose):"; echo "$hits"; exit 1
           fi
+          echo "Secret scan clean"
