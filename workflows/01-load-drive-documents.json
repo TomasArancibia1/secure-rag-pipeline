@@ -824,7 +824,10 @@
           "name": "YOUR_CREDENTIAL (httpHeaderAuth)"
         }
       },
-      "notes": "Select a Header Auth credential: header name `apikey`, value = your Supabase SERVICE ROLE (secret) key. Server-side use only; never expose it in a browser."
+      "notes": "Select a Header Auth credential: header name `apikey`, value = your Supabase SERVICE ROLE (secret) key. Server-side use only; never expose it in a browser.",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
     },
     {
       "parameters": {
@@ -857,7 +860,7 @@
     },
     {
       "parameters": {
-        "content": "## 1 · Load documents\nConfig: set carpetaMadreId, supabaseUrl and ollamaUrl. Every YOUR_* placeholder must be replaced: the flow stops with a clear message otherwise.\nCredentials: Google Drive on every Drive node; a Header Auth credential with the Supabase SERVICE ROLE (secret) key on the two write nodes (`Borrar versión anterior`, `Guardar en Supabase`).\n\nDrive layout: one parent folder with one subfolder per access level (for example Abierto, Interno). The lowercased subfolder name becomes the access level; `abierto` is the public level. Supported: Google Docs, text PDFs, .md and .txt (no OCR). File names must be unique across subfolders: the flow stops on duplicates.\n\nFirst run: minutos=0 loads everything. A re-run replaces each document by name (delete, then insert), so loading is repeatable. If no file matches, the Filter ends the run without writing.\n\nDatabase: run sql/01 to sql/04 first (chunks table with embedding vector(768), search functions, RLS). Embedding model: embeddinggemma (768 dimensions); if you change it, change the vector size in sql/01 and DIM in `Armar filas`.",
+        "content": "## 1 · Load documents\nConfig: set carpetaMadreId, supabaseUrl and ollamaUrl. Every YOUR_* placeholder must be replaced: the flow stops with a clear message otherwise.\nCredentials: Google Drive on every Drive node; a Header Auth credential with the Supabase SERVICE ROLE (secret) key on the two write nodes (`Borrar versión anterior`, `Guardar en Supabase`).\n\nDrive layout: one parent folder with one subfolder per access level (for example Abierto, Interno). The lowercased subfolder name becomes the access level; `abierto` is the public level. Supported: Google Docs, text PDFs, .md and .txt (no OCR). File names must be unique across subfolders: the flow stops on duplicates.\n\nFirst run: minutos=0 loads everything. A re-run replaces each document by name (delete, then insert), so loading is repeatable. The delete only runs after new rows with valid vectors exist (`Guardia · filas`), and the insert retries 3 times; the swap is still not atomic, so if the run fails between the two, run workflow 01 again. If no file matches, the Filter ends the run without writing.\n\nDatabase: run sql/01 to sql/04 first (chunks table with embedding vector(768), search functions, RLS). Embedding model: embeddinggemma (768 dimensions); if you change it, change the vector size in sql/01 and DIM in `Armar filas`.",
         "height": 440,
         "width": 1400
       },

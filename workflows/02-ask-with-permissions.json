@@ -193,6 +193,19 @@
     },
     {
       "parameters": {
+        "jsCode": "// The fixed test login (Config.personaEmail / personaClave) is ONLY for the manual test trigger.\n// Any other trigger (webhook, chat, Telegram...) must send the requester's own Supabase JWT\n// as `Authorization: Bearer <jwt>`; permissions are then enforced by the database for that user.\nconst cfg = $('Config').first().json;\nconst manual = $('Probar manualmente').isExecuted;\nif (manual) return [{ json: { jwt: '' } }];\nconst h = cfg.headers || {};\nconst auth = String(h.authorization || h.Authorization || '');\nconst m = auth.match(/^Bearer\\s+([\\w-]+\\.[\\w-]+\\.[\\w-]+)$/);\nif (!m) throw new Error('Guardia · disparador: this trigger is not the manual test. Send the requester\\'s Supabase JWT as \"Authorization: Bearer <jwt>\". The shared test login is never used for other triggers. Nothing was executed.');\nreturn [{ json: { jwt: m[1] } }];"
+      },
+      "id": "f96b1dda-24d9-578f-8e36-7188870c696e",
+      "name": "Guardia · disparador",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1000,
+        400
+      ]
+    },
+    {
+      "parameters": {
         "conditions": {
           "options": {
             "caseSensitive": true,
@@ -203,7 +216,7 @@
           "conditions": [
             {
               "id": "de7062f7-5d1c-5ece-98b0-148291cb70a3",
-              "leftValue": "={{ $('Config').first().json.usarLogin }}",
+              "leftValue": "={{ $('Config').first().json.usarLogin && !$('Guardia · disparador').first().json.jwt }}",
               "rightValue": true,
               "operator": {
                 "type": "boolean",
@@ -283,7 +296,7 @@
         "genericAuthType": "httpHeaderAuth",
         "sendHeaders": true,
         "specifyHeaders": "json",
-        "jsonHeaders": "={{ JSON.stringify($('Config').first().json.usarLogin ? {Authorization:'Bearer '+$('Login').first().json.access_token} : {}) }}",
+        "jsonHeaders": "={{ JSON.stringify($('Guardia · disparador').first().json.jwt ? {Authorization:'Bearer '+$('Guardia · disparador').first().json.jwt} : ($('Config').first().json.usarLogin ? {Authorization:'Bearer '+$('Login').first().json.access_token} : {})) }}",
         "sendBody": true,
         "specifyBody": "json",
         "jsonBody": "={{ JSON.stringify({consulta:JSON.stringify($json.embeddings[0]),texto_pregunta:$('Pregunta').first().json.pregunta,cuantos:Number($('Config').first().json.K)}) }}",
@@ -378,7 +391,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const cfg = $('Config').first().json;\nconst modo = ['marcar', 'bloquear', 'apagado'].includes(cfg.modoCita) ?\ncfg.modoCita : 'marcar';\nconst base = $('Armar el prompt').first().json;\nconst fuentes = base.fuentes || [];\nconst entrada = $input.first().json;\nconst respuesta = String((entrada.message && entrada.message.content) ??\nentrada.respuesta ?? '').trim();\nif (!respuesta) throw new Error('Chequeo de cita: el modelo no devolvió texto. Revisa «Responder con Ollama».');\nconst NO_SE = /^no lo s[eé],? eso no est[aá] en mis documentos\\.?$/i;\nconst esNoSe = NO_SE.test(respuesta);\nconst citas = [...respuesta.matchAll(/\\[(\\d{1,2})\\]/g)].map(m =>\nNumber(m[1]));\nconst invalidas = citas.filter(n => n < 1 || n > fuentes.length);\nconst citaValida = esNoSe || (citas.length > 0 && invalidas.length === 0);\n\nconst soloTrozos = String(base.trozosTexto || '');\nconst quitarCitas = t => t.replace(/\\[\\d{1,2}\\]/g, ' ');\nconst nums = t => [...quitarCitas(t).matchAll(/\\d+(?:[.,]\\d+)*/g)].map(m =>\nm[0].replace(/[.,]+$/, ''));\nconst enTrozos = new Set(nums(soloTrozos).flatMap(n => [n, n.replace(/[.,]/g,\n'')]));\nconst sinRespaldo = esNoSe ? [] : [...new Set(nums(respuesta).filter(n => !\nenTrozos.has(n) && !enTrozos.has(n.replace(/[.,]/g, ''))))];\nconst respaldada = sinRespaldo.length === 0;\n\nlet final = respuesta; const avisos = [];\nif (!citaValida) avisos.push(citas.length === 0 ? 'La respuesta no cita ningún trozo.' : 'La respuesta cita trozos que no existen: ' +\ninvalidas.map(n => '[' + n + ']').join(', ') + '.');\nif (!respaldada) avisos.push('Estos números no están en los trozos: ' +\nsinRespaldo.join(', ') + '.');\nif (/<\\/?\\s*(documentos?|pregunta)\\b/i.test(respuesta)) avisos.push('La respuesta contiene marcadores internos del prompt.');\nconst aviso = avisos.join(' ');\nif (modo !== 'apagado' && avisos.length) {\n   final = modo === 'bloquear' ? 'No lo sé, eso no está en mis documentos.' :\nrespuesta + ' (⚠ ' + aviso + ' Compruébalo en las fuentes.)';\n}\nreturn [{ json: { respuesta: final, fuentes, citaValida, respaldada, citas,\nsinRespaldo, aviso, modoCita: modo, alertaInyeccion: base.alertaInyeccion || [] } }];"
+        "jsCode": "const cfg = $('Config').first().json;\nconst modo = ['marcar', 'bloquear', 'apagado'].includes(cfg.modoCita) ?\ncfg.modoCita : 'marcar';\nconst base = $('Armar el prompt').first().json;\nconst fuentes = base.fuentes || [];\nconst entrada = $input.first().json;\nconst respuesta = String((entrada.message && entrada.message.content) ??\nentrada.respuesta ?? '').trim();\nif (!respuesta) throw new Error('Chequeo de cita: el modelo no devolvió texto. Revisa «Responder con Ollama».');\nconst NO_SE = /^no lo s[eé],? eso no est[aá] en mis documentos\\.?$/i;\nconst esNoSe = NO_SE.test(respuesta);\nconst citas = [...respuesta.matchAll(/\\[(\\d{1,2})\\]/g)].map(m =>\nNumber(m[1]));\nconst invalidas = citas.filter(n => n < 1 || n > fuentes.length);\nconst citaValida = esNoSe || (citas.length > 0 && invalidas.length === 0);\n\nconst soloTrozos = String(base.trozosTexto || '');\nconst quitarCitas = t => t.replace(/\\[\\d{1,2}\\]/g, ' ');\nconst nums = t => [...quitarCitas(t).matchAll(/\\d+(?:[.,]\\d+)*/g)].map(m =>\nm[0].replace(/[.,]+$/, ''));\nconst enTrozos = new Set(nums(soloTrozos).flatMap(n => [n, n.replace(/[.,]/g,\n'')]));\nconst sinRespaldo = esNoSe ? [] : [...new Set(nums(respuesta).filter(n => !\nenTrozos.has(n) && !enTrozos.has(n.replace(/[.,]/g, ''))))];\nconst respaldada = sinRespaldo.length === 0;\n\nlet final = respuesta; const avisos = [];\nif (!citaValida) avisos.push(citas.length === 0 ? 'La respuesta no cita ningún trozo.' : 'La respuesta cita trozos que no existen: ' +\ninvalidas.map(n => '[' + n + ']').join(', ') + '.');\nif (!respaldada) avisos.push('Estos números no están en los trozos: ' +\nsinRespaldo.join(', ') + '.');\nif (/<\\/?\\s*(documentos?|pregunta)\\b/i.test(respuesta)) avisos.push('La respuesta contiene marcadores internos del prompt.');\nconst inyeccion = Array.isArray(base.alertaInyeccion) && base.alertaInyeccion.length > 0;\nif (inyeccion) avisos.push('Possible prompt injection in: ' + base.alertaInyeccion.join(', ') + '.');\nconst aviso = avisos.join(' ');\nif (modo === 'bloquear' && inyeccion) final = 'No lo sé, eso no está en mis documentos.';\nelse if (modo !== 'apagado' && avisos.length) {\n   final = modo === 'bloquear' ? 'No lo sé, eso no está en mis documentos.' :\nrespuesta + ' (⚠ ' + aviso + ' Compruébalo en las fuentes.)';\n}\nreturn [{ json: { respuesta: final, fuentes, citaValida, respaldada, citas,\nsinRespaldo, aviso, modoCita: modo, alertaInyeccion: base.alertaInyeccion || [] } }];"
       },
       "id": "3890b994-543c-5768-9f6d-9b235b57c3c7",
       "name": "Chequeo de cita",
@@ -444,7 +457,7 @@
     },
     {
       "parameters": {
-        "content": "## 2 · Ask a question\nEdit Config.pregunta and run manually, or feed the question from your own trigger as body.pregunta, message.text or chatInput.\nusarLogin=true: signs in as a test user (Config.personaEmail / personaClave; the CHANGE_ME placeholder is rejected). usarLogin=false: anonymous visitor, no Authorization header, sees only public chunks.\nCredentials: Header Auth with the Supabase ANON/publishable key on `Login` and `Buscar en Supabase`. Never use the service role key here: permissions are enforced in the database from the caller's JWT.\n\nDatabase: sql/01 to sql/03. A user's access levels come from the perfiles table (see sql/README.md). Writing niveles in Config grants nothing.\n\nSecurity: retrieved chunks are untrusted data. They are wrapped in delimiters, the model is told to ignore any instruction inside them, and the answer is checked for valid citations and for numbers that do not appear in the chunks (modoCita = marcar | bloquear | apagado). The check does not prove the answer is true.\n\nollamaUrl: 127.0.0.1 if n8n runs locally; http://host.docker.internal:11434 if n8n runs in Docker on Windows or macOS.",
+        "content": "## 2 · Ask a question\nEdit Config.pregunta and run manually, or feed the question from your own trigger as body.pregunta, message.text or chatInput. WARNING: the fixed test login only works with the manual trigger. Any other trigger must send the requester's Supabase JWT as `Authorization: Bearer <jwt>`; `Guardia · disparador` rejects the run otherwise.\nusarLogin=true: signs in as a test user (Config.personaEmail / personaClave; the CHANGE_ME placeholder is rejected). usarLogin=false: anonymous visitor, no Authorization header, sees only public chunks.\nCredentials: Header Auth with the Supabase ANON/publishable key on `Login` and `Buscar en Supabase`. Never use the service role key here: permissions are enforced in the database from the caller's JWT.\n\nDatabase: sql/01 to sql/03. A user's access levels come from the perfiles table (see sql/README.md). Writing niveles in Config grants nothing.\n\nSecurity: retrieved chunks are untrusted data. They are wrapped in delimiters, the model is told to ignore any instruction inside them, and the answer is checked for valid citations and for numbers that do not appear in the chunks (modoCita = marcar | bloquear | apagado; bloquear also refuses to answer when a retrieved chunk looks like a prompt injection). The check does not prove the answer is true.\n\nollamaUrl: 127.0.0.1 if n8n runs locally; http://host.docker.internal:11434 if n8n runs in Docker on Windows or macOS.",
         "height": 440,
         "width": 1400
       },
@@ -496,7 +509,7 @@
       "main": [
         [
           {
-            "node": "¿Usar login?",
+            "node": "Guardia · disparador",
             "type": "main",
             "index": 0
           }
@@ -632,6 +645,17 @@
         [
           {
             "node": "Pregunta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Guardia · disparador": {
+      "main": [
+        [
+          {
+            "node": "¿Usar login?",
             "type": "main",
             "index": 0
           }

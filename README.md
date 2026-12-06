@@ -52,7 +52,7 @@ Node names and runtime messages inside the workflows are in Spanish; the sticky 
    |---|---|
    | `YOUR_SUPABASE_PROJECT` | your project reference (`https://<ref>.supabase.co`) |
    | `YOUR_DRIVE_FOLDER_ID` | ID of the parent Drive folder |
-   | `YOUR_EMAIL` / `CHANGE_ME` | email and password of a **test** user (workflows 02 with `usarLogin=true`, and 04) |
+   | `YOUR_EMAIL` / `CHANGE_ME` | email and password of a **test** user, only for local manual runs of workflows 02 (`usarLogin=true`) and 04. Type them in your local n8n at run time; never save, commit or export a workflow containing them |
    | `YOUR_FILE_NAME.md` | exact document name (workflow 05) |
    | `YOUR_TELEGRAM_CHAT_ID` | chat ID (optional) |
 
@@ -77,7 +77,8 @@ Node names and runtime messages inside the workflows are in Spanish; the sticky 
 - **Within a level, everyone sees everything.** Levels are coarse labels from folder names; there is no per-document or per-user ACL, and Drive sharing permissions are not mirrored. Whoever can write in a Drive subfolder decides which level a file gets.
 - **Data at rest.** Chunk text and embeddings are stored in clear in Supabase. If you use a hosted LLM instead of local Ollama, retrieved text leaves your machine.
 - **No rate limiting, audit log or abuse detection.** Questions are capped at 500 characters, nothing more.
-- **The test user's password** sits in the workflow's `Config`. Use a dedicated low-privilege test user.
+- **Test login is for manual runs only.** Workflow 02 refuses any trigger other than the manual one unless the request carries the requester's own Supabase JWT (`Authorization: Bearer <jwt>`); the shared test user is never used for webhooks or chats. The test password is a Config value (not an n8n credential): use a throwaway low-privilege user and do not save or export the workflow with it.
+- **Workflow 03 matches by file name, not Drive ID.** If an internal file is replaced or renamed, old text could be reclassified as public. Widening access is therefore off by default (`permitirAmpliarAcceso=no`; held changes are listed in `retenidos`). Using Drive file IDs would remove the risk and is not implemented.
 - Embeddings of public chunks are readable by anyone with the anon key (the rows are public by definition).
 
 ## Limitations
