@@ -68,7 +68,7 @@ Node names and runtime messages inside the workflows are in Spanish; the sticky 
 - **Deny by default.** RLS is enabled on every table. Clients have no INSERT/UPDATE/DELETE anywhere; `perfiles` is admin-written (a user cannot grant themselves a level); the evaluation tables and `archivos_en_base_con_acceso` are service-role only.
 - **Service role key** lives only in n8n credentials, never in a browser or client app. It bypasses RLS by design.
 - **Untrusted documents.** Retrieved chunks go to the model inside `<documentos>` delimiters, forged delimiter tags are neutralised, and the system prompt tells the model to ignore any instruction found in them and not to reveal other content. After generation, citations must point to delivered chunks and every number in the answer must appear in them (`modoCita`: `bloquear` by default, or `marcar` / `apagado`). Suspicious chunks (for example "ignore previous instructions") are reported in `alertaInyeccion`.
-- **Safe deletes.** Every DELETE/PATCH uses an explicit PostgREST operator (`eq.` or `in.(...)`), refuses empty filters, and escapes quotes in names. Workflow 03 does not apply anything unless `aplicar=si`, and it stops on an empty Drive result or on a mass change.
+- **Safe deletes.** Every DELETE/PATCH uses an explicit PostgREST operator (`eq.` or `in.(...)`), refuses empty filters, and escapes quotes in names. Workflow 03 does not apply anything unless `aplicar=si`, and it stops on an empty Drive result, on a parent folder without level subfolders, or on a mass change (`forzar=si` overrides these on purpose). It always inventories ALL Drive files, so a partial listing never turns existing documents into orphans.
 
 ### What is NOT protected
 
